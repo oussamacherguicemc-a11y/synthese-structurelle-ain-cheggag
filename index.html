@@ -5,13 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Synthèse structurelle interactive de l'usine SO.CHAI.T.EL à Aïn Cheggag.">
 <title>Synthèse structurelle Aïn Cheggag</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script>
-  tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] } } } };
-</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <style>
@@ -38,13 +31,108 @@
   .p-ok { background: rgba(52,211,153,.18); color: #6ee7b7; }
   .p-warn { background: rgba(251,191,36,.18); color: #fcd34d; }
   .p-bad { background: rgba(244,63,94,.18); color: #fda4af; }
+  .hidden { display: none !important; }
+  .min-h-screen { min-height: 100vh; display: flex; flex-direction: column; }
+  #stage, #view3d, #concord { position: relative; min-width: 0; }
+  #view3d, #concord { position: absolute; inset: 0; }
+  #view3d { overflow: hidden; }
+  #stage { overflow: hidden; }
+  .drawing-stage { width: 100%; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; width: min(100%, 1600px); margin-inline: auto; padding: 1rem; }
+  main > section, main > aside > div { min-width: 0; border: 1px solid #1e293b; border-radius: .75rem; background: #0f172a; }
+  main > section:first-child { overflow: hidden; }
+  main > aside { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+  main > section:last-child { padding: 1rem; }
+  header, nav, footer { background: #0f172a; }
+  header { padding-block: .9rem; border-bottom: 1px solid #1e293b; }
+  header > div { width: min(100%, 1600px); margin-inline: auto; }
+  header h1 { margin: .35rem 0; font-size: clamp(1.35rem, 2vw, 2rem); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
+  nav { padding-inline: max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid #1e293b; }
+  footer { margin-top: auto; padding-block: .75rem; border-top: 1px solid #1e293b; }
+  #warningBanner { padding-block: .6rem; color: #fde68a; background: #451a03; border-bottom: 1px solid rgba(245,158,11,.45); }
+  #viewTools { display: flex; flex-wrap: wrap; gap: .375rem; }
+  #rightPanel { display: flex; flex-direction: column; gap: .75rem; padding: 1rem; }
+  #rightPanel .grid > * { min-width: 0; }
+  #rightPanel input[type="range"] { min-width: 0; flex: 1; }
+  #v3Info { min-height: 96px; padding: .65rem; border: 1px solid #1e293b; border-radius: .5rem; background: #020617; }
+  #legend { padding: .75rem 1rem; border-top: 1px solid #1e293b; background: #020617; }
+  #legend { display: flex; flex-wrap: wrap; column-gap: 1rem; row-gap: .4rem; }
+  #coordReadout, #surfaces { padding: .75rem 1rem; border-top: 1px solid #1e293b; background: #020617; }
+  nav > div { display: flex; gap: .375rem; overflow-x: auto; padding-block: .5rem; }
+  .tab-btn { padding: .6rem .85rem; border: 1px solid transparent; border-radius: .5rem; color: #cbd5e1; background: transparent; font: inherit; white-space: nowrap; cursor: pointer; }
+  .tab-btn[aria-pressed="true"] { color: #7dd3fc; background: rgba(14,165,233,.15); border-color: rgba(56,189,248,.4); }
+  .btn { cursor: pointer; }
+  .flex { display: flex; }
+  .flex-wrap { flex-wrap: wrap; }
+  .flex-col { flex-direction: column; }
+  .flex-1 { flex: 1 1 0%; }
+  .items-center { align-items: center; }
+  .items-start { align-items: flex-start; }
+  .justify-between { justify-content: space-between; }
+  .grid { display: grid; }
+  .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  [class~="gap-1.5"] { gap: .375rem; }
+  .gap-2 { gap: .5rem; }
+  .gap-4 { gap: 1rem; }
+  .w-full { width: 100%; }
+  [class~="max-w-[1600px]"] { max-width: 1600px; }
+  .mx-auto { margin-inline: auto; }
+  .relative { position: relative; }
+  .absolute { position: absolute; }
+  .inset-0 { inset: 0; }
+  .overflow-hidden { overflow: hidden; }
+  .overflow-auto { overflow: auto; }
+  .overflow-x-auto { overflow-x: auto; }
+  .block { display: block; }
+  .rounded-xl { border-radius: .75rem; }
+  .border { border: 1px solid #1e293b; }
+  .shadow-xl { box-shadow: 0 16px 36px rgba(0,0,0,.25); }
+  .py-2 { padding-block: .5rem; }
+  .py-3 { padding-block: .75rem; }
+  .px-4 { padding-inline: 1rem; }
+  .p-4 { padding: 1rem; }
+  [class~="p-2.5"] { padding: .625rem; }
+  [class~="py-2.5"] { padding-block: .625rem; }
+  [class~="px-3.5"] { padding-inline: .875rem; }
+  .text-xs { font-size: .75rem; }
+  .text-sm { font-size: .875rem; }
+  .text-lg { font-size: 1.125rem; }
+  .text-2xl { font-size: 1.5rem; }
+  .text-base { font-size: 1rem; }
+  [class~="text-[11px]"] { font-size: .6875rem; }
+  [class~="text-[10px]"] { font-size: .625rem; }
+  [class~="whitespace-nowrap"] { white-space: nowrap; }
+  .font-bold, .font-semibold { font-weight: 700; }
+  .font-extrabold { font-weight: 800; }
+  .text-white { color: #f8fafc; }
+  .text-slate-100 { color: #f1f5f9; }
+  .text-slate-300 { color: #cbd5e1; }
+  .text-slate-400 { color: #94a3b8; }
+  .bg-slate-900 { background: #0f172a; }
+  .bg-slate-950 { background: #020617; }
+  .cad-grid-bg { background-color: #0b1120; }
+  .fallback3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  .fallback3d-hint { position: absolute; top: .75rem; left: .75rem; padding: .4rem .65rem; border: 1px solid #334155; border-radius: .4rem; background: rgba(2,6,23,.88); color: #cbd5e1; font-size: .68rem; pointer-events: none; }
+  .mono { overflow-wrap: anywhere; }
+  @media (min-width: 1280px) {
+    main { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    main > section:first-child { grid-column: span 8; }
+    main > aside { grid-column: span 4; }
+    main > section:last-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 480px) {
+    .drawing-stage { height: min(62vh, 500px); min-height: 340px; }
+    .concord-table { min-width: 700px; }
+  }
 </style>
 </head>
 <body>
 
 <div class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
 
-  <div class="bg-amber-950/90 border-b border-amber-500/50 text-amber-200 py-2 gutter text-xs sm:text-sm font-medium flex flex-wrap items-center justify-between gap-2">
+  <div id="warningBanner" class="bg-amber-950/90 border-b border-amber-500/50 text-amber-200 py-2 gutter text-xs sm:text-sm font-medium flex flex-wrap items-center justify-between gap-2">
     <div class="flex flex-wrap items-start gap-2 min-w-0 flex-1">
       <span class="inline-flex shrink-0 items-center px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-amber-500 text-slate-950">NON BPE — PRÉLIMINAIRE</span>
       <span class="min-w-0 flex-1">Modèle schématique calé sur le plan A0 de l'architecte du 07/12/2026. Étude préliminaire : ne pas utiliser pour l'exécution avant levée des réserves (étude de sol, plans DWG, données machines, plan de structure).</span>
@@ -66,10 +154,10 @@
 
   <nav class="bg-slate-900 border-b border-slate-800 gutter" aria-label="Vues">
     <div class="max-w-[1600px] mx-auto flex overflow-x-auto gap-1.5 py-2">
-      <button type="button" data-tab="1" class="tab-btn"></button>
-      <button type="button" data-tab="2" class="tab-btn"></button>
-      <button type="button" data-tab="3" class="tab-btn"></button>
-      <button type="button" data-tab="4" class="tab-btn"></button>
+      <button type="button" data-tab="1" class="tab-btn" aria-pressed="false"></button>
+      <button type="button" data-tab="2" class="tab-btn" aria-pressed="false"></button>
+      <button type="button" data-tab="3" class="tab-btn" aria-pressed="false"></button>
+      <button type="button" data-tab="4" class="tab-btn" aria-pressed="false"></button>
     </div>
   </nav>
 
@@ -364,7 +452,121 @@ function resetView() { state.zoom = 1; state.panX = 0; state.panY = 0; draw2D();
 // =====================================================================
 // VUE 3D (Three.js)
 // =====================================================================
-const v3 = { ready: false, active: false, uAmp: { value: 0 }, uH: { value: LV.top }, mats: [], pick: [], groups: {}, layers: { frame: true, slabs: true, env: true, found: true, equip: true, notes: true }, deform: true, exag: 20, wire: false, sel: null };
+const v3 = { ready: false, active: false, fallback: false, fallbackCanvas: null, fallbackView: 'iso', fallbackYaw: -.65, fallbackPitch: .72, fallbackZoom: 1, uAmp: { value: 0 }, uH: { value: LV.top }, mats: [], pick: [], groups: {}, layers: { frame: true, slabs: true, env: true, found: true, equip: true, notes: true }, deform: true, exag: 20, wire: false, sel: null };
+
+function drawFallback3D() {
+  const canvas = v3.fallbackCanvas;
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (rect.width < 2 || rect.height < 2) return;
+  const width = Math.round(rect.width * dpr), height = Math.round(rect.height * dpr);
+  if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, rect.width, rect.height);
+  const plan = v3.fallbackView === 'plan', yaw = v3.fallbackYaw, pitch = plan ? 1.5 : v3.fallbackPitch;
+  const sinY = Math.sin(yaw), cosY = Math.cos(yaw), sinP = Math.sin(pitch), cosP = Math.cos(pitch);
+  const bounds = polyBounds(GEOM.foot), corners = [];
+  [bounds.x0, bounds.x1].forEach(x => [bounds.y0, bounds.y1].forEach(z => [-.5, LV.top + 2].forEach(y => {
+    const dx = x - 10, dz = z - 16;
+    const rx = dx * cosY - dz * sinY, rz = dx * sinY + dz * cosY;
+    corners.push([rx, plan ? rz - y * .025 : rz * sinP - (y - LV.top / 2) * cosP]);
+  })));
+  const minX = Math.min(...corners.map(p => p[0])), maxX = Math.max(...corners.map(p => p[0]));
+  const minY = Math.min(...corners.map(p => p[1])), maxY = Math.max(...corners.map(p => p[1]));
+  const centerX = (minX + maxX) / 2, centerY = (minY + maxY) / 2;
+  const scale = Math.max(.5, Math.min((rect.width - 80) / (maxX - minX), (rect.height - 90) / (maxY - minY)) * v3.fallbackZoom);
+  const deform = v3.deform ? seismic().topMm / 1000 * v3.exag : 0;
+  const project = (x, y, z) => {
+    x += deform * Math.pow(Math.max(0, Math.min(1, y / LV.top)), 1.2);
+    const dx = x - 10, dz = z - 16;
+    const rx = dx * cosY - dz * sinY, rz = dx * sinY + dz * cosY;
+    const projectedY = plan ? rz - y * .025 : rz * sinP - (y - LV.top / 2) * cosP;
+    return [rect.width / 2 + (rx - centerX) * scale, rect.height / 2 - (projectedY - centerY) * scale];
+  };
+  const drawPolygon = (points, fill, stroke, lineWidth) => {
+    ctx.beginPath(); points.forEach((p, i) => { const q = project(p[0], p[1], p[2]); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth || 1.5; ctx.stroke(); }
+  };
+  const drawLine = (a, b, color, width, dash) => {
+    const p = project(a[0], a[1], a[2]), q = project(b[0], b[1], b[2]);
+    ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.strokeStyle = color; ctx.lineWidth = width;
+    ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]);
+  };
+  const drawLabel = (text, pos, color) => {
+    const p = project(pos[0], pos[1], pos[2]);
+    ctx.font = '600 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(2,6,23,.78)';
+    const w = ctx.measureText(text).width + 12; ctx.fillRect(p[0] - w / 2, p[1] - 17, w, 22);
+    ctx.fillStyle = color; ctx.fillText(text, p[0], p[1] - 2);
+  };
+  const foot = GEOM.foot;
+
+  if (v3.layers.found) COLS.forEach(c => {
+    const x = c[0], z = c[1], r = SEM / 2, y = -.25;
+    drawPolygon([[x-r,y,z-r],[x+r,y,z-r],[x+r,y,z+r],[x-r,y,z+r]], 'rgba(123,135,152,.55)', '#94a3b8', 1);
+  });
+  if (v3.layers.env) foot.forEach((p, i) => {
+    const q = foot[(i + 1) % foot.length];
+    drawLine([p[0], 0, p[1]], [p[0], LV.top, p[1]], 'rgba(214,199,154,.75)', 1.5);
+    drawLine([p[0], LV.top, p[1]], [q[0], LV.top, q[1]], '#d6c79a', 2);
+  });
+  if (v3.layers.frame) {
+    COLS.forEach(c => drawLine([c[0], 0, c[1]], [c[0], LV.roof, c[1]], '#5db7e8', Math.max(2, scale * .1)));
+    [LV.r1, LV.r2, LV.roof].forEach(level => {
+      COLS.forEach((c, i) => {
+        const sameRow = COLS.slice(i + 1).filter(d => Math.abs(d[1] - c[1]) < .6).sort((a, b) => a[0] - b[0]);
+        const nextRow = sameRow.find(d => d[0] > c[0]);
+        if (nextRow) drawLine([c[0], level, c[1]], [nextRow[0], level, nextRow[1]], '#4aa3d6', Math.max(1.5, scale * .08));
+        const sameCol = COLS.filter(d => Math.abs(d[0] - c[0]) < .6 && d[1] > c[1]).sort((a, b) => a[1] - b[1])[0];
+        if (sameCol) drawLine([c[0], level, c[1]], [sameCol[0], level, sameCol[1]], '#4aa3d6', Math.max(1.5, scale * .08));
+      });
+    });
+  }
+  if (v3.layers.slabs) [
+    [foot, LV.rdc, 'rgba(124,138,160,.28)'],
+    [foot, LV.r1, 'rgba(124,138,160,.24)'],
+    [GEOM.off2, LV.r2, 'rgba(56,189,248,.22)'],
+    [foot, LV.roof, 'rgba(139,151,171,.32)']
+  ].forEach(([poly, y, fill]) => drawPolygon(poly.map(p => [p[0], y, p[1]]), fill, 'rgba(203,213,225,.65)', 1.2));
+  if (v3.layers.equip) GEOM.mach.forEach((m, i) => {
+    const y = LV.rdc + .2;
+    drawPolygon([[m[0],y,m[1]],[m[0]+m[2],y,m[1]],[m[0]+m[2],y,m[1]+m[3]],[m[0],y,m[1]+m[3]]], 'rgba(14,165,233,.55)', '#38bdf8', 1.4);
+    const center = [m[0]+m[2]/2,y,m[1]+m[3]/2]; drawLabel('Machine ' + (i + 1), center, '#bae6fd');
+  });
+  if (v3.deform && state.load > 0) {
+    const sm = seismic(), from = project(-14, LV.r1, 16), to = project(-10, LV.r1, 16);
+    ctx.beginPath(); ctx.moveTo(from[0], from[1]); ctx.lineTo(to[0], to[1]); ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(to[0], to[1]); ctx.lineTo(to[0]-8, to[1]-4); ctx.lineTo(to[0]-8, to[1]+4); ctx.closePath(); ctx.fillStyle = '#fb7185'; ctx.fill();
+  }
+  if (v3.layers.notes) {
+    drawLabel('MANUFACTURE', [16, LV.top + 3.5, 16], '#fcd34d');
+    drawLabel('ADMINISTRATION / SHOWROOM', [-8, LV.top + 1.5, 26], '#7dd3fc');
+    drawLabel('RDC +0,51 m', [20, LV.rdc + .4, 33], '#e2e8f0');
+  }
+}
+
+function useFallback3D(host, reason) {
+  if (reason) console.warn('Vue 3D WebGL indisponible, activation du rendu de secours :', reason);
+  if (v3.renderer) { v3.renderer.dispose(); v3.renderer = null; }
+  v3.ready = true; v3.fallback = true; v3.active = false; v3.fallbackView = 'iso'; v3.fallbackYaw = -.65; v3.fallbackPitch = .72; v3.fallbackZoom = 1;
+  host.innerHTML = '';
+  const canvas = document.createElement('canvas'); canvas.className = 'fallback3d-canvas'; canvas.setAttribute('aria-label', 'Modèle structurel 3D interactif');
+  host.appendChild(canvas); v3.fallbackCanvas = canvas;
+  const hint = document.createElement('div'); hint.className = 'fallback3d-hint'; hint.textContent = 'Modèle 3D de secours — glisser pour orbiter, molette pour zoomer'; host.appendChild(hint);
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag) return;
+    v3.fallbackYaw += (e.clientX - drag.x) * .008; v3.fallbackPitch = Math.max(.18, Math.min(1.35, v3.fallbackPitch + (e.clientY - drag.y) * .006));
+    drag = { x: e.clientX, y: e.clientY }; drawFallback3D();
+  });
+  canvas.addEventListener('pointerup', () => { drag = null; canvas.style.cursor = 'grab'; });
+  canvas.addEventListener('pointercancel', () => { drag = null; canvas.style.cursor = 'grab'; });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); v3.fallbackZoom = Math.max(.55, Math.min(2.5, v3.fallbackZoom * (e.deltaY < 0 ? 1.08 : .92))); drawFallback3D(); }, { passive: false });
+  new ResizeObserver(drawFallback3D).observe(host);
+  drawFallback3D(); showInfo(null);
+}
 
 function mat(color, o) {
   o = o || {};
@@ -453,17 +655,24 @@ function updateDeform() {
   if (!v3.ready) return;
   const s = seismic();
   v3.uAmp.value = v3.deform ? (s.topMm / 1000) * v3.exag : 0;
+  if (v3.fallback) { drawFallback3D(); return; }
   v3.groups.force.visible = v3.deform && state.load > 0;
 }
 
 function setView(n) {
   if (!v3.ready) return;
+  if (v3.fallback) {
+    v3.fallbackView = n;
+    const views = { iso: [-.65, .72], face: [0, .48], side: [-Math.PI / 2, .48], plan: [0, 1.5] };
+    [v3.fallbackYaw, v3.fallbackPitch] = views[n] || views.iso;
+    v3.fallbackZoom = 1; drawFallback3D(); return;
+  }
   const c = new THREE.Vector3(10, 5, 15), P = { iso: [-40, 34, 62], face: [10, 14, 78], side: [-62, 12, 15], plan: [10, 92, 15.1] }[n] || [-40, 34, 62];
   v3.camera.position.set(P[0], P[1], P[2]); v3.controls.target.copy(c); v3.controls.update();
 }
 function showInfo(meta) {
   const el = document.getElementById('v3Info'); if (!el) return;
-  el.innerHTML = !meta ? '<div class="text-slate-400">Touchez un élément pour afficher ses caractéristiques. Décochez « Façades » pour atteindre l\u2019intérieur.</div>'
+  el.innerHTML = !meta ? '<div class="text-slate-400">' + (v3.fallback ? 'Rendu 3D de secours actif. Faites glisser le modèle pour le faire pivoter.' : 'Touchez un élément pour afficher ses caractéristiques. Décochez « Façades » pour atteindre l\u2019intérieur.') + '</div>'
     : '<div class="text-sky-300 font-bold text-xs mb-1.5">' + meta.title + '</div>' + meta.rows.map(r => '<div class="flex justify-between gap-3 py-0.5 border-b border-slate-800/70"><span class="text-slate-400">' + r[0] + '</span><span class="mono text-right text-slate-100">' + r[1] + '</span></div>').join('') + (meta.note ? '<p class="mt-1.5 text-[10px] leading-snug text-amber-300/90">' + meta.note + '</p>' : '');
 }
 function select(m) {
@@ -475,8 +684,8 @@ function visibleDeep(o) { while (o) { if (!o.visible) return false; o = o.parent
 
 function init3D() {
   const host = document.getElementById('view3d');
-  if (!window.THREE || !THREE.OrbitControls) { host.innerHTML = '<div class="h-full flex items-center justify-center p-6 text-center text-sm text-slate-400">Le moteur 3D n’a pas pu se charger. Vérifiez la connexion puis rechargez la page.</div>'; return; }
-  let r; try { r = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { host.innerHTML = '<div class="h-full flex items-center justify-center p-6 text-center text-sm text-slate-400">Votre navigateur ne permet pas l’affichage 3D (WebGL indisponible).</div>'; return; }
+  if (!window.THREE || !THREE.OrbitControls) { useFallback3D(host, 'Three.js ou OrbitControls non chargé'); return; }
+  let r; try { r = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { useFallback3D(host, e); return; }
   r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); const dom = r.domElement; dom.style.touchAction = 'none'; host.appendChild(dom);
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b1120);
   const cam = new THREE.PerspectiveCamera(42, 1, .1, 700);
@@ -487,7 +696,8 @@ function init3D() {
   const hint = document.createElement('div'); hint.className = 'absolute left-3 top-3 pointer-events-none rounded-md bg-slate-950/80 border border-slate-800 px-2.5 py-1.5 text-[10px] leading-snug text-slate-300';
   hint.textContent = 'Un doigt : orbite • Deux doigts : zoom et déplacement • Toucher : inspecter'; host.appendChild(hint);
   new ResizeObserver(resize3D).observe(host);
-  build3D(); resize3D(); setView('iso');
+  try { build3D(); resize3D(); setView('iso'); }
+  catch (e) { console.error('Échec de construction du modèle Three.js; le rendu de secours est utilisé.', e); useFallback3D(host, e); return; }
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
   dom.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
   dom.addEventListener('pointerup', e => {
@@ -496,8 +706,8 @@ function init3D() {
     const hit = ray.intersectObjects(v3.pick.filter(visibleDeep), false)[0]; select(hit ? hit.object : null);
   });
 }
-function resize3D() { if (!v3.ready) return; const h = document.getElementById('view3d'), w = h.clientWidth, ht = h.clientHeight; if (w < 10 || ht < 10) return; v3.renderer.setSize(w, ht); v3.camera.aspect = w / ht; v3.camera.updateProjectionMatrix(); }
-function loop3D() { if (!v3.active) return; v3.controls.update(); v3.renderer.render(v3.scene, v3.camera); requestAnimationFrame(loop3D); }
+function resize3D() { if (!v3.ready) return; if (v3.fallback) { drawFallback3D(); return; } const h = document.getElementById('view3d'), w = h.clientWidth, ht = h.clientHeight; if (w < 10 || ht < 10) return; v3.renderer.setSize(w, ht); v3.camera.aspect = w / ht; v3.camera.updateProjectionMatrix(); }
+function loop3D() { if (!v3.active || v3.fallback) return; v3.controls.update(); v3.renderer.render(v3.scene, v3.camera); requestAnimationFrame(loop3D); }
 
 // =====================================================================
 // CONCORDANCE AVEC LE PLAN A0
@@ -570,10 +780,10 @@ function renderPanel() {
       '<div class="text-[11px] text-slate-400 grid grid-cols-3 gap-2">' +
       [['Poteaux', COLS.length], ['Emprise', fi(AREA.rdc) + ' m²'], ['Surf. planchers', fi(AREA.total - AREA.roof) + ' m²']].map(c => '<div class="rounded bg-slate-950/80 border border-slate-800 p-2"><div class="text-slate-500">' + c[0] + '</div><div class="mono text-slate-100">' + c[1] + '</div></div>').join('') + '</div>';
     p.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-    p.querySelectorAll('[data-layer]').forEach(cb => cb.addEventListener('change', () => { v3.layers[cb.dataset.layer] = cb.checked; if (v3.groups[cb.dataset.layer]) v3.groups[cb.dataset.layer].visible = cb.checked; }));
+    p.querySelectorAll('[data-layer]').forEach(cb => cb.addEventListener('change', () => { v3.layers[cb.dataset.layer] = cb.checked; if (v3.groups[cb.dataset.layer]) v3.groups[cb.dataset.layer].visible = cb.checked; if (v3.fallback) drawFallback3D(); }));
     p.querySelector('#v3Defo').addEventListener('change', e => { v3.deform = e.target.checked; updateDeform(); });
     p.querySelector('#v3Exag').addEventListener('input', e => { v3.exag = Number(e.target.value); p.querySelector('#v3ExagVal').textContent = '×' + v3.exag; updateDeform(); });
-    p.querySelector('#v3Wire').addEventListener('change', e => { v3.wire = e.target.checked; v3.mats.forEach(m => m.wireframe = v3.wire); });
+    p.querySelector('#v3Wire').addEventListener('change', e => { v3.wire = e.target.checked; v3.mats.forEach(m => m.wireframe = v3.wire); if (v3.fallback) drawFallback3D(); });
     showInfo(v3.sel ? v3.sel.userData.meta : null);
   } else if (state.tab === 2) {
     const a = { rdc: AREA.rdc, r1: AREA.r1, r2: AREA.r2, roof: AREA.roof };
@@ -603,7 +813,7 @@ function renderPanel() {
 
 function setTab(n) {
   state.tab = Number(n);
-  document.querySelectorAll('.tab-btn').forEach(b => { const on = Number(b.dataset.tab) === state.tab; b.textContent = TAB_NAMES[b.dataset.tab]; b.className = 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap border transition ' + (on ? 'bg-sky-500/15 text-sky-300 border-sky-500/40' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 border-transparent'); });
+  document.querySelectorAll('.tab-btn').forEach(b => { const on = Number(b.dataset.tab) === state.tab; b.textContent = TAB_NAMES[b.dataset.tab]; b.setAttribute('aria-pressed', String(on)); b.className = 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap border transition ' + (on ? 'bg-sky-500/15 text-sky-300 border-sky-500/40' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 border-transparent'); });
   document.getElementById('viewTitle').textContent = TITLES[state.tab];
   canvas.classList.toggle('hidden', !(state.tab === 2 || state.tab === 3));
   document.getElementById('view3d').classList.toggle('hidden', state.tab !== 1);
