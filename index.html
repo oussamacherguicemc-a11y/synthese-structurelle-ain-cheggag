@@ -1,0 +1,617 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Synthèse structurelle Aïn Cheggag</title>
+<meta name="claude:search" content="Visualisation interactive de la structure d'une usine à Aïn Cheggag (Séfrou), calée sur le plan A0 de l'architecte du 07/12/2026. Modèle 3D orbitable, plans par niveau, coupes, déformée sismique illustrative RPS 2000 zone 3 et tableau de concordance avec le plan. Ressemble à une maquette BIM simplifiée.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] } } } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+  :root { color-scheme: dark; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: #0b1120; color: #e2e8f0; overflow-x: hidden; }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .cad-grid-bg { background-image: linear-gradient(to right, rgba(56,189,248,.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(56,189,248,.05) 1px, transparent 1px); background-size: 24px 24px; }
+  input[type="range"] { accent-color: #38bdf8; }
+  #simCanvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  #view3d canvas { display: block; }
+  .btn { padding: .4rem .7rem; border-radius: .5rem; font-size: .75rem; font-weight: 600; border: 1px solid #334155; background: #1e293b; color: #e2e8f0; }
+  .btn:hover { background: #334155; }
+  .btn.on { background: #0ea5e9; border-color: #38bdf8; color: #06121f; }
+  .tbl td, .tbl th { padding: .45rem .6rem; vertical-align: top; }
+  .tbl tr { border-bottom: 1px solid rgba(51,65,85,.7); }
+  .pill { display: inline-block; padding: .05rem .45rem; border-radius: 999px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+  .p-ok { background: rgba(52,211,153,.18); color: #6ee7b7; }
+  .p-warn { background: rgba(251,191,36,.18); color: #fcd34d; }
+  .p-bad { background: rgba(244,63,94,.18); color: #fda4af; }
+</style>
+
+<div class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+
+  <div class="bg-amber-950/90 border-b border-amber-500/50 text-amber-200 py-2 gutter text-xs sm:text-sm font-medium flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-amber-500 text-slate-950">NON BPE — PRÉLIMINAIRE</span>
+      <span>Modèle schématique calé sur le plan A0 de l'architecte du 07/12/2026. Étude préliminaire : ne pas utiliser pour l'exécution avant levée des réserves (étude de sol, plans DWG, données machines, plan de structure).</span>
+    </div>
+    <span class="mono text-[11px] text-amber-300/90">RPS 2000 (rév. 2011) • ZONE 3</span>
+  </div>
+
+  <header class="bg-slate-900/95 border-b border-slate-800 py-3 gutter">
+    <div class="max-w-[1600px] mx-auto">
+      <div class="flex flex-wrap items-center gap-2 text-xs text-sky-400 font-semibold uppercase tracking-wider">
+        <span>B.E.T. S.E.G.C. S.A.R.L. — Savoirs Études Génie Civil (Fès)</span>
+        <span class="text-slate-600">|</span>
+        <span class="text-slate-400">R.C. 79061 • ICE 003407504000049</span>
+      </div>
+      <h1 class="text-lg sm:text-2xl font-extrabold text-white tracking-tight mt-0.5">Synthèse structurelle interactive — Usine SO.CHAI.T.EL (Aïn Cheggag)</h1>
+      <p class="text-xs text-slate-400 mt-0.5">Projet d'une usine de candélabres, appareils et articles d'éclairage • Zone industrielle d'Aïn Cheggag (Séfrou) • T.F. n° 70598/41 (19 a 93 ca) • Architecte : BENLEMLIH GROUP • Réf. SEGC-FIN-DS-003</p>
+    </div>
+  </header>
+
+  <nav class="bg-slate-900 border-b border-slate-800 gutter" aria-label="Vues">
+    <div class="max-w-[1600px] mx-auto flex overflow-x-auto gap-1.5 py-2">
+      <button type="button" data-tab="1" class="tab-btn"></button>
+      <button type="button" data-tab="2" class="tab-btn"></button>
+      <button type="button" data-tab="3" class="tab-btn"></button>
+      <button type="button" data-tab="4" class="tab-btn"></button>
+    </div>
+  </nav>
+
+  <main class="flex-1 max-w-[1600px] w-full mx-auto py-3 sm:py-5 gutter grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+    <section class="xl:col-span-8 min-w-0 flex flex-col bg-slate-900 rounded-xl border border-slate-800 overflow-hidden shadow-xl">
+      <div class="px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <h2 id="viewTitle" class="text-sm font-bold text-white"></h2>
+        <div id="viewTools" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+
+      <div id="stage" class="relative w-full h-[440px] sm:h-[540px] lg:h-[600px] cad-grid-bg">
+        <canvas id="simCanvas"></canvas>
+        <div id="view3d" class="hidden absolute inset-0"></div>
+        <div id="concord" class="hidden absolute inset-0 overflow-auto bg-slate-900"></div>
+      </div>
+
+      <div id="legend" class="px-4 py-2.5 bg-slate-950/90 border-t border-slate-800 text-[11px] flex flex-wrap items-center gap-x-4 gap-y-1.5"></div>
+      <div class="px-4 py-2.5 bg-slate-950 border-t border-slate-800 text-xs flex items-center justify-between gap-2">
+        <span id="coordReadout" class="mono text-slate-400">U : 0,00 m | V : 0,00 m</span>
+        <span id="surfaces" class="mono text-slate-300 text-right"></span>
+      </div>
+    </section>
+
+    <aside class="xl:col-span-4 min-w-0 flex flex-col gap-4">
+      <div class="bg-slate-900 rounded-xl border border-slate-800 p-4 shadow-lg space-y-3.5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2 gap-2">
+          <h3 class="text-sm font-bold text-white">Séisme (RPS 2000) — paramètres</h3>
+          <span class="mono text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 whitespace-nowrap">A = 0,14 g</span>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1 gap-2"><label for="sliderLoad" class="text-slate-300 font-medium">Amplitude de la déformée</label><span id="valLoad" class="mono font-bold text-sky-400"></span></div>
+          <input id="sliderLoad" type="range" min="0" max="100" step="5" value="100" class="w-full cursor-pointer" />
+          <div class="text-[10px] text-slate-500 mt-0.5">% de la limite de déplacement indicative 0,010·h/K (illustratif)</div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1 gap-2"><label for="sliderK" class="text-slate-300 font-medium">Coefficient de comportement K</label><span id="valK" class="mono font-bold text-emerald-400"></span></div>
+          <input id="sliderK" type="range" min="1.5" max="3.5" step="0.5" value="2" class="w-full cursor-pointer" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1 gap-2"><label for="sliderD" class="text-slate-300 font-medium">Amplification dynamique D</label><span id="valD" class="mono font-bold text-amber-400"></span></div>
+          <input id="sliderD" type="range" min="1.5" max="3" step="0.1" value="2.5" class="w-full cursor-pointer" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Déplacement en tête (+13,70 m)</div><div id="outTop" class="mono text-base font-bold text-sky-400 mt-0.5"></div><div id="outTopNote" class="mono text-[10px] text-slate-500"></div></div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Effort tranchant sismique V</div><div id="outV" class="mono text-base font-bold text-amber-400 mt-0.5"></div><div id="outVNote" class="mono text-[10px] text-slate-500"></div></div>
+        </div>
+      </div>
+      <div id="rightPanel" class="bg-slate-900 rounded-xl border border-slate-800 p-4 shadow-lg space-y-3 min-w-0"></div>
+    </aside>
+
+    <section class="xl:col-span-12 rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3 text-[11px] leading-relaxed text-slate-400">
+      <strong class="text-slate-200">Hypothèses et limites.</strong>
+      Géométrie relevée à ±0,3 m sur le plan A0 (contour, machines 1 à 4, local MC, zone bureaux). Trame des poteaux (≈ 8 m) déduite du plan. Sections de poteaux, planchers, fondations, voiles et escalier : valeurs du dossier d'études, schématiques, à caler sur le plan de structure. La déformée est illustrative : elle représente un pourcentage de la limite de déplacement indicative, sans calcul aux éléments finis. L'effort tranchant est un calcul statique équivalent simplifié (poids ≈ 8 kN/m² par plancher, 7 kN/m² en toiture). Le dimensionnement fait foi dans la note de calcul.
+    </section>
+  </main>
+
+  <footer class="bg-slate-900 border-t border-slate-800 py-3 gutter text-xs text-slate-400">
+    <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+      <span>B.E.T. S.E.G.C. S.A.R.L. — Usine SO.CHAI.T.EL SARL (Aïn Cheggag, T.F. 70598/41) • Préliminaire non BPE • Édition du 12/12/2026</span>
+      <span class="mono text-[11px] text-slate-500">Plan de référence : A0 du 07/12/2026, BENLEMLIH GROUP</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+// =====================================================================
+// DONNÉES — relevées sur le plan A0 (repère local : U vers l'est le long du mur nord, V vers le sud)
+// =====================================================================
+const GEOM = {"foot": [[0.0, 0.0], [34.5, 0.0], [34.46, 30.84], [-8.0, 32.58], [-11.87, 32.06], [-14.26, 25.31], [-14.38, 22.09]], "mach": [[0.94, 1.67, 16.03, 6.05], [18.06, 1.51, 15.02, 6.03], [18.12, 9.06, 15.02, 6.03], [18.17, 16.61, 15.03, 6.03]], "off1": [[-5.92, 10.77], [2.95, 11.62], [3.44, 23.81], [-5.2, 24.49], [-5.66, 30.81], [-11.7, 30.88], [-12.92, 23.41], [-10.09, 18.25], [-7.9, 14.16]], "off2": [[-5.7, 10.09], [3.18, 11.04], [2.63, 24.57], [-4.44, 24.04], [-5.02, 30.2], [-11.06, 30.31], [-12.79, 24.29], [-9.93, 18.05]], "mc": [-3.57, 26.29, 15.15, 3.3]};
+const LV = { rdc: 0.51, r1: 6.10, r2: 9.40, roof: 12.20, top: 13.70 };
+const COL = 0.35;   // section poteau du dossier (35×35)
+const SEM = 1.90;   // semelle S2 du dossier (schématique)
+
+const f1 = (n) => n.toFixed(1).replace('.', ',');
+const f2 = (n) => n.toFixed(2).replace('.', ',');
+const fi = (n) => Math.round(n).toLocaleString('fr-FR');
+
+function polyArea(p) { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return Math.abs(a) / 2; }
+function inPoly(x, y, p) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { if (((p[i][1] > y) !== (p[j][1] > y)) && (x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0])) c = !c; } return c; }
+function polyBounds(p) { const xs = p.map(a => a[0]), ys = p.map(a => a[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; }
+// intervalles d'un polygone le long d'une droite (axis 'v' : V = c, on balaie U ; axis 'u' : U = c, on balaie V)
+function cutPoly(p, axis, c) {
+  const xs = [];
+  for (let i = 0; i < p.length; i++) {
+    const a = p[i], b = p[(i + 1) % p.length];
+    const ia = axis === 'v' ? 1 : 0, ib = axis === 'v' ? 0 : 1;
+    if ((a[ia] <= c && b[ia] > c) || (b[ia] <= c && a[ia] > c)) { const t = (c - a[ia]) / (b[ia] - a[ia]); xs.push(a[ib] + t * (b[ib] - a[ib])); }
+  }
+  xs.sort((x, y) => x - y);
+  const out = []; for (let i = 0; i + 1 < xs.length; i += 2) out.push([xs[i], xs[i + 1]]);
+  return out;
+}
+
+// poteaux : trame ≈ 8 m déduite + poteaux relevés dans la zone bureaux
+const COLS = (function () {
+  const us = [1.5, 9.6, 17.6, 25.6, 33.9], vs = [8.05, 16.2, 24.1, 30.85], out = [];
+  us.forEach(u => vs.forEach(v => { if (inPoly(u, v, GEOM.foot)) out.push([u, v]); }));
+  out.push([-5.5, 24.2], [-13.6, 23.3]);
+  return out;
+})();
+
+const AREA = (function () {
+  const rdc = polyArea(GEOM.foot), r2 = polyArea(GEOM.off2);
+  return { rdc, r1: rdc, r2, roof: rdc, total: rdc * 3 + r2 };
+})();
+
+const state = { tab: 1, level: 'rdc', cutAxis: 'v', cutPos: 16.2, load: 100, K: 2.0, D: 2.5, zoom: 1, panX: 0, panY: 0, drag: null };
+
+// ---------------------------------------------------------------------
+// Calculs simplifiés (statique équivalent)
+// ---------------------------------------------------------------------
+function seismic() {
+  const A = 0.14, S = 1.2, I = 1.0;
+  const coef = (A * S * state.D * I) / state.K;
+  const W = [[LV.r1, 8 * AREA.r1], [LV.r2, 8 * AREA.r2], [LV.roof, 7 * AREA.roof]];
+  const Wt = W.reduce((s, w) => s + w[1], 0);
+  const V = coef * Wt;
+  const sum = W.reduce((s, w) => s + w[0] * w[1], 0);
+  const F = W.map(w => ({ z: w[0], F: V * (w[0] * w[1]) / sum }));
+  const topMm = (state.load / 100) * (0.010 * LV.top / state.K) * 1000;
+  return { coef, Wt, V, F, topMm };
+}
+function updateReadouts() {
+  const s = seismic();
+  document.getElementById('valLoad').textContent = state.load + ' %';
+  document.getElementById('valK').textContent = 'K = ' + state.K.toFixed(1);
+  document.getElementById('valD').textContent = 'D = ' + state.D.toFixed(2).replace('.', ',');
+  document.getElementById('outTop').textContent = f1(s.topMm) + ' mm';
+  document.getElementById('outTopNote').textContent = 'limite indic. ' + f1(0.010 * LV.top / state.K * 1000) + ' mm';
+  document.getElementById('outV').textContent = fi(s.V) + ' kN';
+  document.getElementById('outVNote').textContent = 'V/W = ' + f2(s.coef) + ' • W ≈ ' + fi(s.Wt) + ' kN';
+}
+
+// =====================================================================
+// VUE 2D (plans et coupes)
+// =====================================================================
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+let view2 = null;
+
+function resizeCanvas() {
+  const r = canvas.parentElement.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.max(300, Math.floor(r.width * dpr));
+  canvas.height = Math.max(260, Math.floor(r.height * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw2D();
+}
+
+function txt(t, x, y, o) {
+  o = o || {};
+  ctx.save(); ctx.font = (o.bold ? '700 ' : '500 ') + (o.size || 11) + 'px "JetBrains Mono", monospace';
+  ctx.fillStyle = o.color || '#cbd5e1'; ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.base || 'alphabetic';
+  if (o.rot) { ctx.translate(x, y); ctx.rotate(o.rot); ctx.fillText(t, 0, 0); } else ctx.fillText(t, x, y);
+  ctx.restore();
+}
+function polyPath(pts) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); }
+
+function draw2D() {
+  if (state.tab !== 2 && state.tab !== 3) return;
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  ctx.clearRect(0, 0, W, H);
+  if (state.tab === 2) drawPlan(W, H); else drawSection(W, H);
+}
+
+function drawPlan(W, H) {
+  const b = polyBounds(GEOM.foot), pad = 56;
+  const s0 = Math.min((W - 2 * pad) / (b.x1 - b.x0), (H - 2 * pad - 40) / (b.y1 - b.y0));
+  const s = s0 * state.zoom;
+  const ox = pad - b.x0 * s + (W - 2 * pad - (b.x1 - b.x0) * s0) / 2 + state.panX, oy = pad - b.y0 * s + state.panY;
+  const P = (u, v) => [ox + u * s, oy + v * s];
+  view2 = { ox, oy, s, plan: true };
+  const L = state.level;
+
+  // emprise
+  polyPath(GEOM.foot.map(p => P(p[0], p[1])));
+  ctx.fillStyle = 'rgba(30,41,59,.75)'; ctx.fill();
+  // zone bureaux
+  if (L === 'r1' || L === 'r2' || L === 'rdc') {
+    const poly = L === 'r2' ? GEOM.off2 : GEOM.off1;
+    polyPath(poly.map(p => P(p[0], p[1])));
+    ctx.fillStyle = L === 'rdc' ? 'rgba(148,163,184,.10)' : 'rgba(56,189,248,.14)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(56,189,248,.55)'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (L === 'r2') { const c = P(14, 16); txt('VIDE SUR MANUFACTURE', c[0], c[1], { align: 'center', bold: true, color: '#94a3b8', size: 12 }); }
+  if (L === 'roof') { const c = P(14, 16); txt('TERRASSE — ACROTÈRE +13,70 m', c[0], c[1], { align: 'center', bold: true, color: '#94a3b8', size: 12 }); }
+  // machines et MC (RDC)
+  if (L === 'rdc') {
+    GEOM.mach.forEach((m, i) => { const a = P(m[0], m[1]); ctx.fillStyle = 'rgba(14,165,233,.16)'; ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 1.4; ctx.fillRect(a[0], a[1], m[2] * s, m[3] * s); ctx.strokeRect(a[0], a[1], m[2] * s, m[3] * s); txt('Machine ' + (i + 1), a[0] + m[2] * s / 2, a[1] + m[3] * s / 2 + 4, { align: 'center', color: '#7dd3fc', size: 11 }); });
+    const mc = GEOM.mc, a = P(mc[0], mc[1]); ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 1.4; ctx.strokeRect(a[0], a[1], mc[2] * s, mc[3] * s); txt('MC 15,15 × 3,30', a[0] + mc[2] * s / 2, a[1] + mc[3] * s / 2 + 4, { align: 'center', color: '#5eead4', size: 11 });
+    const c = P(8, 20.2); txt('MANUFACTURE — 1 328 m² (plan)', c[0], c[1], { align: 'center', bold: true, color: '#e2e8f0', size: 12 });
+  }
+  if (L === 'r1') { const c = P(14, 18); txt('MANUFACTURE (+6,10)', c[0], c[1], { align: 'center', bold: true, color: '#e2e8f0', size: 12 }); }
+  // trame
+  ctx.strokeStyle = 'rgba(148,163,184,.25)'; ctx.setLineDash([2, 5]); ctx.lineWidth = 1;
+  [1.5, 9.6, 17.6, 25.6, 33.9].forEach(u => { const a = P(u, -1.5), c = P(u, 33.5); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); });
+  [8.05, 16.2, 24.1, 30.85].forEach(v => { const a = P(-15, v), c = P(35.5, v); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); });
+  ctx.setLineDash([]);
+  // murs
+  polyPath(GEOM.foot.map(p => P(p[0], p[1]))); ctx.strokeStyle = '#d6c79a'; ctx.lineWidth = Math.max(2, 0.3 * s); ctx.lineJoin = 'round'; ctx.stroke();
+  // poteaux
+  COLS.forEach(c => { const a = P(c[0], c[1]), w = Math.max(5, COL * s); ctx.fillStyle = '#5db7e8'; ctx.fillRect(a[0] - w / 2, a[1] - w / 2, w, w); });
+  // cotes périmètre
+  const edges = [[0, 1, 'N'], [1, 2, 'E'], [2, 3, 'S']];
+  edges.forEach(e => {
+    const p = GEOM.foot[e[0]], q = GEOM.foot[e[1]], a = P(p[0], p[1]), c = P(q[0], q[1]);
+    const len = Math.hypot(q[0] - p[0], q[1] - p[1]), mx = (a[0] + c[0]) / 2, my = (a[1] + c[1]) / 2;
+    const nx = e[2] === 'N' ? 0 : e[2] === 'E' ? 1 : 0, ny = e[2] === 'N' ? -1 : e[2] === 'S' ? 1 : 0;
+    txt(f2(len) + ' m', mx + nx * 26, my + ny * 16 + (e[2] === 'E' ? 4 : 0), { align: 'center', color: '#94a3b8', size: 10 });
+  });
+  // niveau
+  const names = { rdc: 'PLAN RDC (+0,51)', r1: 'PLAN R+1 (+6,10)', r2: 'PLAN R+2 (+9,40)', roof: 'PLAN TERRASSE (+13,70)' };
+  txt(names[L], 14, 22, { bold: true, color: '#7dd3fc', size: 13 });
+  // barre d'échelle
+  const sb = P(-14, 36.2); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sb[0], sb[1]); ctx.lineTo(sb[0] + 10 * s, sb[1]); ctx.stroke(); txt('10 m', sb[0] + 5 * s, sb[1] - 6, { align: 'center', size: 10 });
+}
+
+function drawSection(W, H) {
+  const ax = state.cutAxis, c = state.cutPos;
+  const bb = polyBounds(GEOM.foot);
+  const a0 = ax === 'v' ? bb.x0 : bb.y0, a1 = ax === 'v' ? bb.x1 : bb.y1;
+  const padL = 96, padR = 30, padT = 46, padB = 70;
+  const s0 = Math.min((W - padL - padR) / (a1 - a0), (H - padT - padB) / (LV.top + 1.5));
+  const s = s0 * state.zoom;
+  const gx = padL - a0 * s + state.panX, gy = H - padB + state.panY;
+  const X = (t, z) => [gx + (t) * s + (ax === 'v' ? dispAt(z) : 0), gy - z * s];
+  view2 = { section: true };
+  function dispAt(z) { if (ax !== 'v') return 0; const mm = seismic().topMm; return ((mm / 1000) * Math.pow(Math.max(0, Math.min(1, z / LV.top)), 1.2)) * (state.exag || 20) * s; }
+
+  const spans = cutPoly(GEOM.foot, ax, c);
+  const offs = cutPoly(GEOM.off2, ax, c);
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, gy, W, H - gy);
+  txt('Terrain ±0,00', 10, gy + 16, { size: 10, color: '#94a3b8' });
+
+  if (!spans.length) { txt('Aucune section du bâtiment à cette position', W / 2, H / 2, { align: 'center' }); return; }
+  const horiz = (t0, t1, z, th, color, lw) => { const a = X(t0, z), b = X(t1, z); ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); const b2 = X(t1, z - th), a2 = X(t0, z - th); ctx.lineTo(b2[0], b2[1]); ctx.lineTo(a2[0], a2[1]); ctx.closePath(); ctx.fill(); };
+  spans.forEach(sp => {
+    const t0 = sp[0], t1 = sp[1];
+    horiz(t0, t1, LV.rdc, 0.2, 'rgba(148,163,184,.8)');
+    horiz(t0, t1, LV.r1, 0.25, '#7c8aa0');
+    horiz(t0, t1, LV.roof, 0.40, '#7c8aa0');
+    offs.forEach(o => { const a = Math.max(t0, o[0]), b = Math.min(t1, o[1]); if (b > a) horiz(a, b, LV.r2, 0.25, '#7c8aa0'); });
+    [t0, t1].forEach(t => { // murs d'extrémité + acrotère
+      const a = X(t, 0), b = X(t, LV.top); ctx.strokeStyle = '#d6c79a'; ctx.lineWidth = Math.max(3, 0.3 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    });
+  });
+  // poteaux
+  COLS.forEach(k => {
+    const pos = ax === 'v' ? k[0] : k[1], dist = Math.abs((ax === 'v' ? k[1] : k[0]) - c);
+    if (dist > 3.2 || !spans.some(sp => pos >= sp[0] - .1 && pos <= sp[1] + .1)) return;
+    const solid = dist < 0.9, top = LV.roof;
+    ctx.strokeStyle = solid ? '#5db7e8' : 'rgba(93,183,232,.25)'; ctx.lineWidth = Math.max(3, COL * s); ctx.setLineDash(solid ? [] : [4, 4]);
+    ctx.beginPath(); const p0 = X(pos, 0); ctx.moveTo(p0[0], p0[1]); for (let z = 1; z <= 12; z++) { const p = X(pos, top * z / 12); ctx.lineTo(p[0], p[1]); } ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#334155'; const q = X(pos, 0); const w = SEM * s; ctx.fillRect(q[0] - w / 2, gy, w, 7);
+  });
+  // forces sismiques (plan AA)
+  if (ax === 'v' && state.load > 0) {
+    const sm = seismic(), mx = Math.max(...sm.F.map(f => f.F));
+    sm.F.forEach(f => {
+      const sp = spans[0], p = X(sp[0], f.z), len = 14 + 34 * f.F / mx;
+      ctx.strokeStyle = ctx.fillStyle = '#fb7185'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p[0] - len - 8, p[1]); ctx.lineTo(p[0] - 6, p[1]); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(p[0] - 2, p[1]); ctx.lineTo(p[0] - 9, p[1] - 4); ctx.lineTo(p[0] - 9, p[1] + 4); ctx.closePath(); ctx.fill();
+      txt(fi(f.F) + ' kN', p[0] - len - 12, p[1] - 5, { align: 'right', size: 10, color: '#fda4af' });
+    });
+  }
+  // niveaux
+  [[0, '±0,00'], [LV.rdc, '+0,51'], [LV.r1, '+6,10'], [LV.r2, '+9,40'], [LV.roof, '+12,20 dalle'], [LV.top, '+13,70 acrotère']].forEach(l => {
+    const y = gy - l[0] * s; ctx.strokeStyle = 'rgba(148,163,184,.35)'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL - 8, y); ctx.lineTo(W - padR, y); ctx.stroke(); ctx.setLineDash([]);
+    txt(l[1], padL - 12, y + 3, { align: 'right', size: 10 });
+  });
+  // longueur de coupe
+  spans.forEach(sp => { const a = X(sp[0], -0.9), b = X(sp[1], -0.9); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); txt(f2(sp[1] - sp[0]) + ' m', (a[0] + b[0]) / 2, a[1] + 14, { align: 'center', size: 11, color: '#e2e8f0' }); });
+  txt('COUPE ' + (ax === 'v' ? 'A-A (longitudinale) — V = ' : 'B-B (transversale) — U = ') + f1(c) + ' m', 14, 24, { bold: true, color: '#7dd3fc', size: 13 });
+  if (ax === 'u') txt('Déformée sismique non représentée dans ce plan (déplacement hors plan).', 14, 42, { size: 10, color: '#94a3b8' });
+}
+
+// interactions 2D
+canvas.addEventListener('pointerdown', e => { state.drag = { x: e.clientX - state.panX, y: e.clientY - state.panY }; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; });
+canvas.addEventListener('pointermove', e => {
+  const r = canvas.getBoundingClientRect();
+  if (view2 && view2.plan) { const u = (e.clientX - r.left - view2.ox) / view2.s, v = (e.clientY - r.top - view2.oy) / view2.s; document.getElementById('coordReadout').textContent = 'U : ' + f2(u) + ' m | V : ' + f2(v) + ' m'; }
+  if (!state.drag) return; state.panX = e.clientX - state.drag.x; state.panY = e.clientY - state.drag.y; draw2D();
+});
+canvas.addEventListener('pointerup', () => { state.drag = null; canvas.style.cursor = 'grab'; });
+canvas.addEventListener('wheel', e => { e.preventDefault(); state.zoom = Math.min(3, Math.max(0.6, state.zoom * (e.deltaY < 0 ? 1.08 : 0.92))); draw2D(); }, { passive: false });
+function zoomBy(f) { state.zoom = Math.min(3, Math.max(0.6, state.zoom * f)); draw2D(); }
+function resetView() { state.zoom = 1; state.panX = 0; state.panY = 0; draw2D(); if (v3.ready) setView('iso'); }
+
+// =====================================================================
+// VUE 3D (Three.js)
+// =====================================================================
+const v3 = { ready: false, active: false, uAmp: { value: 0 }, uH: { value: LV.top }, mats: [], pick: [], groups: {}, layers: { frame: true, slabs: true, env: true, found: true, equip: true, notes: true }, deform: true, exag: 20, wire: false, sel: null };
+
+function mat(color, o) {
+  o = o || {};
+  const m = new THREE.MeshStandardMaterial({ color: color, roughness: .75, metalness: .05, side: THREE.DoubleSide });
+  if (o.opacity) { m.transparent = true; m.opacity = o.opacity; m.depthWrite = false; }
+  m.wireframe = v3.wire;
+  m.onBeforeCompile = function (sh) {
+    sh.uniforms.uAmp = v3.uAmp; sh.uniforms.uH = v3.uH;
+    sh.vertexShader = 'uniform float uAmp;\nuniform float uH;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n float wy = (modelMatrix * vec4(position, 1.0)).y;\n transformed.x += uAmp * pow(clamp(wy / uH, 0.0, 1.0), 1.2);');
+  };
+  v3.mats.push(m); return m;
+}
+function addMesh(g, geo, color, meta, o) { const m = new THREE.Mesh(geo, mat(color, o)); m.userData.meta = meta || null; g.add(m); if (meta) v3.pick.push(m); return m; }
+function box(g, x, y, z, sx, sy, sz, color, meta, o) { const geo = new THREE.BoxGeometry(sx, sy, sz, 1, (o && o.segY) || 1, 1); geo.translate(x, y, z); return addMesh(g, geo, color, meta, o); }
+function slab(g, poly, top, th, color, meta, o) {
+  const sh = new THREE.Shape(); poly.forEach((p, i) => i ? sh.lineTo(p[0], p[1]) : sh.moveTo(p[0], p[1]));
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: false }); geo.rotateX(Math.PI / 2); geo.translate(0, top, 0);
+  return addMesh(g, geo, color, meta, o);
+}
+function wall(g, p, q, h, th, color, meta, o) {
+  const len = Math.hypot(q[0] - p[0], q[1] - p[1]), ang = Math.atan2(q[1] - p[1], q[0] - p[0]);
+  const geo = new THREE.BoxGeometry(len, h, th, 1, 12, 1); geo.rotateY(-ang); geo.translate((p[0] + q[0]) / 2, h / 2, (p[1] + q[1]) / 2);
+  return addMesh(g, geo, color, meta, o);
+}
+function label(g, text, pos, o) {
+  o = o || {}; const fs = o.size || 44, cv = document.createElement('canvas'), c = cv.getContext('2d'), font = '600 ' + fs + 'px "JetBrains Mono", monospace';
+  c.font = font; cv.width = Math.ceil(c.measureText(text).width) + 30; cv.height = fs + 26;
+  const c2 = cv.getContext('2d'); c2.font = font; c2.textBaseline = 'middle'; c2.fillStyle = 'rgba(11,17,32,.88)'; c2.fillRect(0, 0, cv.width, cv.height);
+  c2.fillStyle = o.color || '#e2e8f0'; c2.fillText(text, 15, cv.height / 2 + 2);
+  const tex = new THREE.CanvasTexture(cv); tex.minFilter = THREE.LinearFilter;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true })); const h = o.h || 1.1;
+  sp.scale.set(h * cv.width / cv.height, h, 1); sp.position.set(pos[0], pos[1], pos[2]); sp.renderOrder = 10; g.add(sp); return sp;
+}
+
+function build3D() {
+  if (v3.root) { v3.scene.remove(v3.root); v3.root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
+  v3.mats.length = 0; v3.pick.length = 0; v3.sel = null;
+  const root = new THREE.Group(); v3.root = root; v3.scene.add(root);
+  const g = {}; ['frame', 'slabs', 'env', 'found', 'equip', 'notes', 'force'].forEach(k => { g[k] = new THREE.Group(); root.add(g[k]); g[k].visible = k === 'force' ? false : v3.layers[k]; }); v3.groups = g;
+  const F = GEOM.foot;
+
+  // poteaux
+  COLS.forEach(c => box(g.frame, c[0], LV.roof / 2, c[1], COL, LV.roof, COL, 0x5db7e8,
+    { title: 'Poteau BA', rows: [['Section', '35×35 cm (dossier)'], ['Hauteur', '12,20 m (fondation → dalle toiture)'], ['Béton', 'B25']], note: 'Position déduite de la trame du plan, à confirmer sur le plan de structure.' }, { segY: 12 }));
+  // poutres : relie les poteaux voisins d'une même file
+  function beams(level, filt) {
+    const rows = {}, cols = {};
+    COLS.forEach(c => { if (filt && !filt(c)) return; (rows[Math.round(c[1] * 2)] = rows[Math.round(c[1] * 2)] || []).push(c); (cols[Math.round(c[0] * 2)] = cols[Math.round(c[0] * 2)] || []).push(c); });
+    const bm = { title: 'Poutre BA', rows: [['Niveau', '+' + f2(level) + ' m'], ['Béton', 'B25'], ['Section', 'selon note de calcul']] };
+    Object.values(rows).forEach(r => { r.sort((a, b) => a[0] - b[0]); for (let i = 0; i + 1 < r.length; i++) box(g.frame, (r[i][0] + r[i + 1][0]) / 2, level - 0.5, (r[i][1] + r[i + 1][1]) / 2, r[i + 1][0] - r[i][0], 0.4, 0.3, 0x4aa3d6, bm); });
+    Object.values(cols).forEach(r => { r.sort((a, b) => a[1] - b[1]); for (let i = 0; i + 1 < r.length; i++) box(g.frame, (r[i][0] + r[i + 1][0]) / 2, level - 0.5, (r[i][1] + r[i + 1][1]) / 2, 0.3, 0.4, r[i + 1][1] - r[i][1], 0x4aa3d6, bm); });
+  }
+  beams(LV.r1); beams(LV.roof); beams(LV.r2, c => inPoly(c[0], c[1], GEOM.off2));
+
+  // planchers
+  slab(g.slabs, F, LV.rdc, 0.2, 0x7c8aa0, { title: 'Dallage RDC', rows: [['Niveau', '+0,51 m'], ['Épaisseur', '20 cm'], ['Surface', f1(AREA.rdc) + ' m²']] }, { opacity: .55 });
+  slab(g.slabs, F, LV.r1, 0.25, 0x7c8aa0, { title: 'Plancher R+1', rows: [['Niveau', '+6,10 m'], ['Surface', f1(AREA.r1) + ' m²']], note: 'Étendu à toute l’emprise d’après les coupes A-A et B-B. À confirmer (plan R+1 ambigu).' }, { opacity: .45 });
+  slab(g.slabs, GEOM.off2, LV.r2, 0.25, 0x7c8aa0, { title: 'Plancher R+2 (zone bureaux)', rows: [['Niveau', '+9,40 m'], ['Surface', f1(AREA.r2) + ' m²']], note: 'Vide sur manufacture au-delà de cette zone.' }, { opacity: .5 });
+  slab(g.slabs, F, LV.roof, 0.4, 0x8b97ab, { title: 'Dalle de toiture-terrasse', rows: [['Dessus de dalle', '+12,20 m'], ['Surface', f1(AREA.roof) + ' m²']] }, { opacity: .5 });
+
+  // enveloppe + acrotère
+  F.forEach((p, i) => { const q = F[(i + 1) % F.length]; wall(g.env, p, q, LV.top, 0.3, 0xd6c79a, { title: 'Mur de façade', rows: [['Hauteur', '13,70 m (acrotère compris)'], ['Longueur', f2(Math.hypot(q[0] - p[0], q[1] - p[1])) + ' m'], ['Épaisseur', '≈ 30 cm']], note: i >= 3 ? 'Pan coupé arrondi du showroom simplifié en facettes.' : null }, { opacity: .38 }); });
+
+  // fondations
+  COLS.forEach(c => box(g.found, c[0], -0.25, c[1], SEM, 0.5, SEM, 0x7b8798, { title: 'Semelle isolée', rows: [['Dimensions', '1,90 × 1,90 m (S2 du dossier)'], ['Contrainte sol', 'σ = 0,20 MPa (dossier)']], note: 'Schématique : étude de sol G2 en attente.' }));
+
+  // machines et MC
+  GEOM.mach.forEach((m, i) => box(g.equip, m[0] + m[2] / 2, LV.rdc + 0.05, m[1] + m[3] / 2, m[2], 0.1, m[3], 0x0ea5e9, { title: 'Machine ' + (i + 1), rows: [['Emprise', f1(m[2]) + ' × ' + f1(m[3]) + ' m'], ['Surface', f1(m[2] * m[3]) + ' m²']], note: 'Hauteur et charges inconnues : données machines en attente.' }, { opacity: .8 }));
+  const mc = GEOM.mc; box(g.equip, mc[0] + mc[2] / 2, LV.rdc + 0.25, mc[1] + mc[3] / 2, mc[2], 0.5, mc[3], 0x2dd4bf, { title: 'Local « MC »', rows: [['Emprise', '15,15 × 3,30 m']], note: 'Nature et profondeur à confirmer avec l’architecte.' }, { opacity: .5 });
+
+  // annotations
+  label(g.notes, 'MANUFACTURE 1 328 m² (plan)', [16, LV.top + 1.6, 16], { color: '#fcd34d' });
+  label(g.notes, 'ADMINISTRATION / SHOWROOM', [-8, LV.top + 1.6, 26], { color: '#7dd3fc' });
+  label(g.notes, 'N ' + f2(34.5) + ' m', [17, 0.6, -2], { size: 38, h: .9 });
+  label(g.notes, 'E ' + f2(30.84) + ' m', [37, 0.6, 15], { size: 38, h: .9 });
+  [[LV.rdc, '+0,51'], [LV.r1, '+6,10'], [LV.r2, '+9,40'], [LV.top, '+13,70']].forEach(l => label(g.notes, l[1], [-17.5, l[0], 0], { size: 36, h: .9 }));
+
+  // forces sismiques
+  const sm = seismic(), mxF = Math.max(...sm.F.map(f => f.F));
+  sm.F.forEach(f => { const len = 4 + 8 * f.F / mxF; g.force.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-14 - len, f.z, 16), len, 0xfb7185, 1.4, 0.9)); });
+  updateDeform();
+}
+
+function updateDeform() {
+  if (!v3.ready) return;
+  const s = seismic();
+  v3.uAmp.value = v3.deform ? (s.topMm / 1000) * v3.exag : 0;
+  v3.groups.force.visible = v3.deform && state.load > 0;
+}
+
+function setView(n) {
+  if (!v3.ready) return;
+  const c = new THREE.Vector3(10, 5, 15), P = { iso: [-40, 34, 62], face: [10, 14, 78], side: [-62, 12, 15], plan: [10, 92, 15.1] }[n] || [-40, 34, 62];
+  v3.camera.position.set(P[0], P[1], P[2]); v3.controls.target.copy(c); v3.controls.update();
+}
+function showInfo(meta) {
+  const el = document.getElementById('v3Info'); if (!el) return;
+  el.innerHTML = !meta ? '<div class="text-slate-400">Touchez un élément pour afficher ses caractéristiques. Décochez « Façades » pour atteindre l\u2019intérieur.</div>'
+    : '<div class="text-sky-300 font-bold text-xs mb-1.5">' + meta.title + '</div>' + meta.rows.map(r => '<div class="flex justify-between gap-3 py-0.5 border-b border-slate-800/70"><span class="text-slate-400">' + r[0] + '</span><span class="mono text-right text-slate-100">' + r[1] + '</span></div>').join('') + (meta.note ? '<p class="mt-1.5 text-[10px] leading-snug text-amber-300/90">' + meta.note + '</p>' : '');
+}
+function select(m) {
+  if (v3.sel) { v3.sel.material.emissive.setHex(0); }
+  v3.sel = m || null; if (m) { m.material.emissive.setHex(0x3b82f6); m.material.emissiveIntensity = .8; }
+  showInfo(m ? m.userData.meta : null);
+}
+function visibleDeep(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
+
+function init3D() {
+  const host = document.getElementById('view3d');
+  if (!window.THREE || !THREE.OrbitControls) { host.innerHTML = '<div class="h-full flex items-center justify-center p-6 text-center text-sm text-slate-400">Le moteur 3D n’a pas pu se charger. Vérifiez la connexion puis rechargez la page.</div>'; return; }
+  let r; try { r = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { host.innerHTML = '<div class="h-full flex items-center justify-center p-6 text-center text-sm text-slate-400">Votre navigateur ne permet pas l’affichage 3D (WebGL indisponible).</div>'; return; }
+  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); const dom = r.domElement; dom.style.touchAction = 'none'; host.appendChild(dom);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b1120);
+  const cam = new THREE.PerspectiveCamera(42, 1, .1, 700);
+  scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x1a2233, .95)); const dl = new THREE.DirectionalLight(0xffffff, .85); dl.position.set(40, 70, 50); scene.add(dl); const dl2 = new THREE.DirectionalLight(0x88aaff, .3); dl2.position.set(-40, 20, -30); scene.add(dl2);
+  const grid = new THREE.GridHelper(240, 120, 0x1f4166, 0x16243a); grid.position.set(10, -0.52, 15); scene.add(grid);
+  const ctl = new THREE.OrbitControls(cam, dom); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.maxPolarAngle = Math.PI * .495; ctl.minDistance = 8; ctl.maxDistance = 190; ctl.screenSpacePanning = true;
+  v3.scene = scene; v3.camera = cam; v3.renderer = r; v3.controls = ctl; v3.ready = true;
+  const hint = document.createElement('div'); hint.className = 'absolute left-3 top-3 pointer-events-none rounded-md bg-slate-950/80 border border-slate-800 px-2.5 py-1.5 text-[10px] leading-snug text-slate-300';
+  hint.textContent = 'Un doigt : orbite • Deux doigts : zoom et déplacement • Toucher : inspecter'; host.appendChild(hint);
+  new ResizeObserver(resize3D).observe(host);
+  build3D(); resize3D(); setView('iso');
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
+  dom.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  dom.addEventListener('pointerup', e => {
+    if (!down) return; const mv = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t; down = null; if (mv > 6 || dt > 600) return;
+    const b = dom.getBoundingClientRect(); ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(ndc, cam);
+    const hit = ray.intersectObjects(v3.pick.filter(visibleDeep), false)[0]; select(hit ? hit.object : null);
+  });
+}
+function resize3D() { if (!v3.ready) return; const h = document.getElementById('view3d'), w = h.clientWidth, ht = h.clientHeight; if (w < 10 || ht < 10) return; v3.renderer.setSize(w, ht); v3.camera.aspect = w / ht; v3.camera.updateProjectionMatrix(); }
+function loop3D() { if (!v3.active) return; v3.controls.update(); v3.renderer.render(v3.scene, v3.camera); requestAnimationFrame(loop3D); }
+
+// =====================================================================
+// CONCORDANCE AVEC LE PLAN A0
+// =====================================================================
+function renderConcord() {
+  const ok = '<span class="pill p-ok">Conforme</span>', ec = '<span class="pill p-bad">Écart</span>', cf = '<span class="pill p-warn">À confirmer</span>';
+  const rows = [
+    ['Projet / usage', 'Usine de candélabres, appareils et articles d’éclairage', 'Identique', ok],
+    ['Parcelle', 'T.F. n° 70598/41 — 19 a 93 ca', 'Identique', ok],
+    ['Maître d’ouvrage / architecte', 'SO.CHAI.T.EL SARL / BENLEMLIH GROUP', 'Identique', ok],
+    ['Niveaux', '+0,51 (coupe A-A), +6,10, +9,40, +13,70', '+0,51, +6,10, +9,40, +13,70', ok],
+    ['Cote RDC', '+0,51 (coupe A-A) et +0,34 (coupe B-B)', '+0,51 retenu', cf],
+    ['Contour du bâtiment', 'Polygone irrégulier, pan coupé arrondi (showroom)', 'Polygone à 7 sommets relevé sur le plan, arrondi en facettes', ok],
+    ['Longueurs de façade', 'N ≈ 34,3 m • E ≈ 31,1 m • S ≈ 42-43 m', 'N ' + f2(34.5) + ' • E ' + f2(30.84) + ' • S ' + f2(42.5) + ' m (relevé ±0,3 m)', ok],
+    ['Surface au sol', 'Manufacture 1 328 m² (le plan ne donne pas l’emprise totale)', 'Emprise relevée ' + fi(AREA.rdc) + ' m² (contour complet)', cf],
+    ['Toiture', 'Terrasse plate, acrotère +13,70', 'Terrasse plate, acrotère +13,70 (halle bi-nef supprimée)', ok],
+    ['Joint sismique 60 mm (axe 3\')', 'Absent des plans et coupes A0', 'Supprimé du modèle', ec],
+    ['Machines 1 à 4', 'Machines 2 à 4 : 15,00 × 6,00 m', 'M1 ' + f1(GEOM.mach[0][2]) + ' × ' + f1(GEOM.mach[0][3]) + ', M2-M4 15,0 × 6,0 m', ok],
+    ['Local « MC »', '15,15 × 3,30 m, nature non précisée', 'Emprise reprise, nature à confirmer', cf],
+    ['Zone bureaux R+1 / R+2', 'Bureaux, salles de réunion, repos, direction', 'Polygones relevés (R+1 ' + fi(polyArea(GEOM.off1)) + ' m², R+2 ' + fi(AREA.r2) + ' m²)', ok],
+    ['Plancher +6,10', 'Coupes : sur toute la longueur ; plan R+1 : « Manufacture »', 'Sur toute l’emprise', cf],
+    ['Plancher +9,40', 'Zone bureaux uniquement, « Vide sur Manufacture »', 'Zone bureaux uniquement', ok],
+    ['Poteaux', 'Trame ≈ 8 m visible, sections non cotées', 'Trame déduite, 35×35 du dossier', cf],
+    ['Fondations, voiles BA, escalier', 'Non figurés sur le plan A0', 'Semelles 1,90 × 1,90 m (dossier), voiles et escalier non modélisés', cf],
+    ['Magasin, local technique, abords', 'Figurés au RDC (angle est), voiries et parkings', 'Non modélisés', cf]
+  ];
+  document.getElementById('concord').innerHTML =
+    '<div class="p-3 sm:p-4"><table class="tbl w-full text-xs text-left border-collapse"><thead><tr class="text-slate-400 border-b border-slate-700"><th>Élément</th><th>Plan A0 (07/12/2026)</th><th>Application</th><th>Statut</th></tr></thead><tbody>' +
+    rows.map(r => '<tr><td class="font-semibold text-slate-200">' + r[0] + '</td><td class="text-slate-300">' + r[1] + '</td><td class="text-slate-300">' + r[2] + '</td><td>' + r[3] + '</td></tr>').join('') +
+    '</tbody></table></div>';
+}
+
+// =====================================================================
+// ONGLETS, PANNEAUX, ÉVÉNEMENTS
+// =====================================================================
+const TITLES = { 1: 'Modèle 3D — usine calée sur le plan A0', 2: 'Plans par niveau — repère local U / V', 3: 'Coupes — niveaux et déformée illustrative', 4: 'Concordance avec le plan A0' };
+const TAB_NAMES = { 1: '1. Modèle 3D', 2: '2. Plans par niveau', 3: '3. Coupes et séisme', 4: '4. Concordance avec le plan A0' };
+const LEGENDS = {
+  1: [['#5db7e8', 'Poteaux et poutres BA'], ['#7c8aa0', 'Planchers'], ['#d6c79a', 'Façades et acrotère'], ['#0ea5e9', 'Machines'], ['#2dd4bf', 'Local MC'], ['#fb7185', 'Forces sismiques']],
+  2: [['#5db7e8', 'Poteaux'], ['#d6c79a', 'Façades'], ['#0ea5e9', 'Machines'], ['#2dd4bf', 'Local MC'], ['#38bdf8', 'Zone bureaux']],
+  3: [['#5db7e8', 'Poteaux'], ['#7c8aa0', 'Planchers'], ['#d6c79a', 'Façades'], ['#fb7185', 'Forces sismiques']],
+  4: [['#6ee7b7', 'Conforme'], ['#fcd34d', 'À confirmer'], ['#fda4af', 'Écart']]
+};
+
+function setTools() {
+  const t = document.getElementById('viewTools'); let h = '';
+  if (state.tab === 2) {
+    h += [['rdc', 'RDC'], ['r1', 'R+1'], ['r2', 'R+2'], ['roof', 'Terrasse']].map(l => '<button type="button" data-level="' + l[0] + '" class="btn ' + (state.level === l[0] ? 'on' : '') + '">' + l[1] + '</button>').join('');
+  }
+  if (state.tab === 2 || state.tab === 3) h += '<button type="button" id="bZm" class="btn" aria-label="Dézoomer">−</button><button type="button" id="bZp" class="btn" aria-label="Zoomer">+</button><button type="button" id="bRs" class="btn">Réinitialiser</button>';
+  if (state.tab === 1) h += '<button type="button" id="bRs" class="btn">Réinitialiser la vue</button>';
+  t.innerHTML = h;
+  t.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => { state.level = b.dataset.level; setTools(); draw2D(); }));
+  const z1 = t.querySelector('#bZm'), z2 = t.querySelector('#bZp'), rs = t.querySelector('#bRs');
+  if (z1) z1.addEventListener('click', () => zoomBy(1 / 1.15)); if (z2) z2.addEventListener('click', () => zoomBy(1.15)); if (rs) rs.addEventListener('click', resetView);
+}
+
+function renderPanel() {
+  const p = document.getElementById('rightPanel'), sm = seismic();
+  if (state.tab === 1) {
+    const L = v3.layers, layers = [['frame', 'Ossature BA'], ['slabs', 'Planchers'], ['env', 'Façades'], ['found', 'Fondations'], ['equip', 'Machines et MC'], ['notes', 'Cotes et étiquettes']];
+    p.innerHTML = '<h3 class="text-sm font-bold text-white border-b border-slate-800 pb-2">Modèle 3D</h3>' +
+      '<div class="grid grid-cols-4 gap-1.5">' + [['iso', 'Isométrique'], ['face', 'Sud'], ['side', 'Ouest'], ['plan', 'Plan']].map(v => '<button type="button" data-view="' + v[0] + '" class="btn">' + v[1] + '</button>').join('') + '</div>' +
+      '<div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-slate-300">' + layers.map(l => '<label class="flex items-center gap-2"><input type="checkbox" data-layer="' + l[0] + '"' + (L[l[0]] ? ' checked' : '') + ' class="accent-sky-400"> ' + l[1] + '</label>').join('') + '</div>' +
+      '<div class="p-2.5 rounded bg-slate-950/80 border border-slate-800 space-y-2 text-xs">' +
+      '<label class="flex items-center gap-2 text-slate-200"><input id="v3Defo" type="checkbox"' + (v3.deform ? ' checked' : '') + ' class="accent-sky-400"> Déformée sismique illustrative</label>' +
+      '<div class="flex items-center gap-2"><span class="text-slate-400 whitespace-nowrap">Amplification</span><input id="v3Exag" type="range" min="5" max="60" step="5" value="' + v3.exag + '" class="w-full"><span id="v3ExagVal" class="mono text-sky-300 w-10 text-right">×' + v3.exag + '</span></div>' +
+      '<label class="flex items-center gap-2 text-slate-200"><input id="v3Wire" type="checkbox"' + (v3.wire ? ' checked' : '') + ' class="accent-sky-400"> Maillage filaire</label></div>' +
+      '<div id="v3Info" class="p-2.5 rounded bg-slate-950 border border-slate-800 text-[11px] min-h-[96px]"></div>' +
+      '<div class="text-[11px] text-slate-400 grid grid-cols-3 gap-2">' +
+      [['Poteaux', COLS.length], ['Emprise', fi(AREA.rdc) + ' m²'], ['Surf. planchers', fi(AREA.total - AREA.roof) + ' m²']].map(c => '<div class="rounded bg-slate-950/80 border border-slate-800 p-2"><div class="text-slate-500">' + c[0] + '</div><div class="mono text-slate-100">' + c[1] + '</div></div>').join('') + '</div>';
+    p.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+    p.querySelectorAll('[data-layer]').forEach(cb => cb.addEventListener('change', () => { v3.layers[cb.dataset.layer] = cb.checked; if (v3.groups[cb.dataset.layer]) v3.groups[cb.dataset.layer].visible = cb.checked; }));
+    p.querySelector('#v3Defo').addEventListener('change', e => { v3.deform = e.target.checked; updateDeform(); });
+    p.querySelector('#v3Exag').addEventListener('input', e => { v3.exag = Number(e.target.value); p.querySelector('#v3ExagVal').textContent = '×' + v3.exag; updateDeform(); });
+    p.querySelector('#v3Wire').addEventListener('change', e => { v3.wire = e.target.checked; v3.mats.forEach(m => m.wireframe = v3.wire); });
+    showInfo(v3.sel ? v3.sel.userData.meta : null);
+  } else if (state.tab === 2) {
+    const a = { rdc: AREA.rdc, r1: AREA.r1, r2: AREA.r2, roof: AREA.roof };
+    p.innerHTML = '<h3 class="text-sm font-bold text-white border-b border-slate-800 pb-2">Surfaces déduites du plan</h3>' +
+      '<table class="w-full text-xs"><tbody class="divide-y divide-slate-800/80 mono">' +
+      [['RDC (emprise)', a.rdc], ['R+1 (+6,10)', a.r1], ['R+2 (+9,40), zone bureaux', a.r2], ['Terrasse (+13,70)', a.roof]].map(r => '<tr><td class="py-1.5 font-sans text-slate-300">' + r[0] + '</td><td class="py-1.5 text-right text-sky-300 font-semibold">' + f1(r[1]) + ' m²</td></tr>').join('') +
+      '<tr><td class="py-1.5 font-sans text-slate-200 font-semibold">Total planchers (RDC, R+1, R+2)</td><td class="py-1.5 text-right text-emerald-300 font-semibold">' + f1(a.rdc + a.r1 + a.r2) + ' m²</td></tr></tbody></table>' +
+      '<p class="text-[11px] text-slate-400">Valeurs calculées sur le contour relevé (±0,3 m). Le plan A0 n’indique que la surface de la manufacture (1 328 m²) : les surfaces par niveau sont à valider avec l’architecte.</p>';
+  } else if (state.tab === 3) {
+    p.innerHTML = '<h3 class="text-sm font-bold text-white border-b border-slate-800 pb-2">Position de la coupe</h3>' +
+      '<div class="flex gap-1.5"><button type="button" data-axis="v" class="btn flex-1 ' + (state.cutAxis === 'v' ? 'on' : '') + '">A-A (longitudinale)</button><button type="button" data-axis="u" class="btn flex-1 ' + (state.cutAxis === 'u' ? 'on' : '') + '">B-B (transversale)</button></div>' +
+      '<div><div class="flex justify-between text-xs mb-1"><label for="sliderCut" class="text-slate-300 font-medium">Position ' + (state.cutAxis === 'v' ? 'V' : 'U') + '</label><span id="valCut" class="mono font-bold text-sky-400">' + f1(state.cutPos) + ' m</span></div>' +
+      '<input id="sliderCut" type="range" min="' + (state.cutAxis === 'v' ? 0.5 : -13) + '" max="' + (state.cutAxis === 'v' ? 31 : 34) + '" step="0.5" value="' + state.cutPos + '" class="w-full" /></div>' +
+      '<div class="text-xs space-y-1.5"><div class="font-semibold text-slate-200">Forces sismiques par niveau</div>' + sm.F.map(f => '<div class="flex justify-between p-2 rounded bg-slate-950/80 border border-slate-800"><span class="text-slate-400">Niveau +' + f2(f.z) + ' m</span><span class="mono text-rose-300">' + fi(f.F) + ' kN</span></div>').join('') + '</div>' +
+      '<p class="text-[11px] text-slate-400">Statique équivalent simplifié : V = A·S·D·I / K × W, avec S = 1,20 (site provisoire) et I = 1,00. Répartition triangulaire sur la hauteur.</p>';
+    p.querySelectorAll('[data-axis]').forEach(b => b.addEventListener('click', () => { state.cutAxis = b.dataset.axis; state.cutPos = state.cutAxis === 'v' ? 16.2 : 17.6; renderPanel(); draw2D(); }));
+    p.querySelector('#sliderCut').addEventListener('input', e => { state.cutPos = Number(e.target.value); p.querySelector('#valCut').textContent = f1(state.cutPos) + ' m'; draw2D(); });
+  } else {
+    p.innerHTML = '<h3 class="text-sm font-bold text-white border-b border-slate-800 pb-2">Lecture du tableau</h3>' +
+      '<p class="text-xs text-slate-300">Le modèle reprend le plan A0 du 07/12/2026. Les lignes « À confirmer » désignent des informations absentes ou ambiguës sur le plan. La ligne « Écart » correspond à un élément du précédent dossier qui n’apparaît pas sur les plans de l’architecte.</p>' +
+      '<p class="text-xs text-amber-300/90">Avant diffusion, faire confirmer par l’architecte : cote RDC, plancher +6,10 sur la manufacture, nature du local MC, existence d’un joint de dilatation.</p>';
+  }
+}
+
+function setTab(n) {
+  state.tab = Number(n);
+  document.querySelectorAll('.tab-btn').forEach(b => { const on = Number(b.dataset.tab) === state.tab; b.textContent = TAB_NAMES[b.dataset.tab]; b.className = 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap border transition ' + (on ? 'bg-sky-500/15 text-sky-300 border-sky-500/40' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 border-transparent'); });
+  document.getElementById('viewTitle').textContent = TITLES[state.tab];
+  canvas.classList.toggle('hidden', !(state.tab === 2 || state.tab === 3));
+  document.getElementById('view3d').classList.toggle('hidden', state.tab !== 1);
+  document.getElementById('concord').classList.toggle('hidden', state.tab !== 4);
+  document.getElementById('legend').innerHTML = LEGENDS[state.tab].map(l => '<span class="flex items-center gap-1.5"><span class="w-3 h-1.5 rounded inline-block" style="background:' + l[0] + '"></span>' + l[1] + '</span>').join('');
+  document.getElementById('coordReadout').classList.toggle('invisible', state.tab !== 2);
+  document.getElementById('surfaces').textContent = 'Emprise ' + fi(AREA.rdc) + ' m² • H ' + f2(LV.top) + ' m';
+  state.zoom = 1; state.panX = 0; state.panY = 0;
+  setTools(); renderPanel();
+  v3.active = false;
+  if (state.tab === 1) { if (!v3.ready) init3D(); resize3D(); if (v3.ready) { v3.active = true; loop3D(); } }
+  if (state.tab === 4) renderConcord();
+  resizeCanvas();
+}
+
+document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+function onParam() { updateReadouts(); updateDeform(); if (v3.ready) { v3.groups.force && build3DForces(); } if (state.tab === 3) renderPanel(); draw2D(); }
+function build3DForces() { const g = v3.groups.force; while (g.children.length) g.remove(g.children[0]); const sm = seismic(), mx = Math.max(...sm.F.map(f => f.F)); sm.F.forEach(f => { const len = 4 + 8 * f.F / mx; g.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-14 - len, f.z, 16), len, 0xfb7185, 1.4, .9)); }); }
+document.getElementById('sliderLoad').addEventListener('input', e => { state.load = Number(e.target.value); onParam(); });
+document.getElementById('sliderK').addEventListener('input', e => { state.K = Number(e.target.value); onParam(); });
+document.getElementById('sliderD').addEventListener('input', e => { state.D = Number(e.target.value); onParam(); });
+window.addEventListener('resize', () => { resizeCanvas(); resize3D(); });
+window.addEventListener('load', () => { updateReadouts(); setTab(1); });
+</script>
+
+</body></html>
