@@ -236,15 +236,32 @@
 // =====================================================================
 // DONNÉES — relevées sur le plan A0 (repère local : U vers l'est le long du mur nord, V vers le sud)
 // =====================================================================
-const GEOM = {"foot": [[0.0, 0.0], [34.5, 0.0], [34.46, 30.84], [-8.0, 32.58], [-11.87, 32.06], [-14.26, 25.31], [-14.38, 22.09]], "mach": [[0.94, 1.67, 16.03, 6.05], [18.06, 1.51, 15.02, 6.03], [18.12, 9.06, 15.02, 6.03], [18.17, 16.61, 15.03, 6.03]], "off1": [[-5.92, 10.77], [2.95, 11.62], [3.44, 23.81], [-5.2, 24.49], [-5.66, 30.81], [-11.7, 30.88], [-12.92, 23.41], [-10.09, 18.25], [-7.9, 14.16]], "off2": [[-5.7, 10.09], [3.18, 11.04], [2.63, 24.57], [-4.44, 24.04], [-5.02, 30.2], [-11.06, 30.31], [-12.79, 24.29], [-9.93, 18.05]], "mc": [-3.57, 26.29, 15.15, 3.3], "stair": [-5.8, 13.5, 2.4, 4.6]};
+const GEOM = {"foot": [[0.0, 0.0], [34.5, 0.0], [34.46, 30.84], [-8.0, 32.58], [-11.87, 32.06], [-14.26, 25.31], [-14.38, 22.09]], "mach": [[0.94, 1.67, 16.03, 6.05], [18.06, 1.51, 15.02, 6.03], [18.12, 9.06, 15.02, 6.03], [18.17, 16.61, 15.03, 6.03]], "off1": [[-5.92, 10.77], [2.95, 11.62], [3.44, 23.81], [-5.2, 24.49], [-5.66, 30.81], [-11.7, 30.88], [-12.92, 23.41], [-10.09, 18.25], [-7.9, 14.16]], "off2": [[-5.7, 10.09], [3.18, 11.04], [2.63, 24.57], [-4.44, 24.04], [-5.02, 30.2], [-11.06, 30.31], [-12.79, 24.29], [-9.93, 18.05]], "mc": [-3.57, 26.29, 15.15, 3.3]};
 const LV = { rdc: 0.51, r1: 6.10, r2: 9.40, roof: 12.20, top: 13.70 };
+const ARCH = {
+  stair: { u: -12.5, v: 23.2, length: 8.25, width: 3.36, lane: 1.15, landing: 1.4 },
+  doors: [
+    { edge: 2, offset: 13.2, width: 3.0, height: 3.0, level: 'rdc', label: 'Sortie atelier 1' },
+    { edge: 2, offset: 30.5, width: 3.0, height: 3.0, level: 'rdc', label: 'Sortie atelier 2' },
+    { edge: 3, offset: 1.9, width: 1.5, height: 2.5, level: 'rdc', label: 'Entrée showroom' },
+    { edge: 6, offset: 13.8, width: 1.8, height: 2.4, level: 'rdc', label: 'Entrée stockage' }
+  ],
+  windows: [
+    ...[4.2, 8.4, 17.4, 21.6, 25.8, 34.2, 38.2].flatMap(offset => [
+      { edge: 2, offset, width: 1.9, sill: 7.15, height: 1.15, level: 'r1' },
+      { edge: 2, offset, width: 1.9, sill: 10.0, height: 1.15, level: 'r2' }
+    ]),
+    ...[9.8, 18.0, 22.0].map(offset => ({ edge: 6, offset, width: 1.6, sill: 1.0, height: 1.2, level: 'rdc' })),
+    { edge: 4, offset: 3.6, width: 2.0, sill: 0.25, height: 5.4, level: 'rdc', storefront: true }
+  ]
+};
 const COL = 0.35;   // section poteau du dossier (35×35)
 const SEM = 1.90;   // semelle S2 du dossier (schématique)
 // Trame d'étude proposée pour combler les zones sans ossature documentée; ce n'est pas un plan structure.
 const OFFICE_FRAME = {
-  columns: [[-5,12],[-1,12],[-8,16],[-3,16],[2,16],[-10,20],[-5,20],[0,20],[3,20],[-11,24],[-6,24],[-1,24],[-10,28],[-7,28]],
-  rows: [[[-5,12],[-1,12]],[[-8,16],[-3,16],[2,16]],[[-10,20],[-5,20],[0,20],[3,20]],[[-11,24],[-6,24],[-1,24]],[[-10,28],[-7,28]]],
-  lines: [[[-5,12],[-8,16]], [[-1,12],[-3,16]], [[-3,16],[-5,20]], [[2,16],[3,20]], [[-10,20],[-11,24]], [[-5,20],[-6,24]], [[0,20],[-1,24]], [[-11,24],[-10,28]], [[-6,24],[-7,28]]]
+  columns: [[-5,12],[-1,12],[-8,16],[-3,16],[2,16],[-10,20],[-5,20],[0,20],[3,20],[-1,24],[-10,28],[-7,28]],
+  rows: [[[-5,12],[-1,12]],[[-8,16],[-3,16],[2,16]],[[-10,20],[-5,20],[0,20],[3,20]],[[-1,24]],[[-10,28],[-7,28]]],
+  lines: [[[-5,12],[-8,16]], [[-1,12],[-3,16]], [[-3,16],[-5,20]], [[2,16],[3,20]], [[0,20],[-1,24]]]
 };
 
 const f1 = (n) => n.toFixed(1).replace('.', ',');
@@ -368,16 +385,46 @@ function drawPlan(W, H) {
     const c = P(8, 20.2); txt('MANUFACTURE — 1 328 m² (plan)', c[0], c[1], { align: 'center', bold: true, color: '#e2e8f0', size: 12 });
   }
   if (L === 'r1') { const c = P(14, 18); txt('MANUFACTURE (+6,10)', c[0], c[1], { align: 'center', bold: true, color: '#e2e8f0', size: 12 }); }
-  // Escalier visible sur les plans architecturaux + circulation du bâtiment intérieur
+  // Escalier à deux volées et palier, replacé dans le noyau du showroom.
   if (L === 'rdc' || L === 'r1' || L === 'r2') {
-    const st = GEOM.stair, a = P(st[0], st[1]);
-    ctx.fillStyle = 'rgba(251,191,36,.12)'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.2;
-    ctx.fillRect(a[0], a[1], st[2] * s, st[3] * s); ctx.strokeRect(a[0], a[1], st[2] * s, st[3] * s);
-    for (let i = 1; i < 7; i++) {
-      const y = a[1] + st[3] * s * i / 7;
-      ctx.beginPath(); ctx.moveTo(a[0], y); ctx.lineTo(a[0] + st[2] * s, y); ctx.stroke();
+    const st = ARCH.stair, run = (st.length - st.landing) / 2, lane2 = st.v + st.width - st.lane;
+    const a = P(st.u, st.v), p = P(st.u + run, st.v), b = P(st.u + run + st.landing, st.v);
+    ctx.fillStyle = 'rgba(251,191,36,.16)'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.2;
+    ctx.fillRect(a[0], a[1], run * s, st.lane * s); ctx.strokeRect(a[0], a[1], run * s, st.lane * s);
+    ctx.fillRect(p[0], p[1], st.landing * s, st.width * s); ctx.strokeRect(p[0], p[1], st.landing * s, st.width * s);
+    ctx.fillRect(b[0], b[1] + (lane2 - st.v) * s, run * s, st.lane * s); ctx.strokeRect(b[0], b[1] + (lane2 - st.v) * s, run * s, st.lane * s);
+    const treads = 10;
+    for (let i = 1; i < treads; i++) {
+      const x = a[0] + run * s * i / treads;
+      const x2 = b[0] + run * s * (treads - i) / treads;
+      ctx.beginPath(); ctx.moveTo(x, a[1]); ctx.lineTo(x, a[1] + st.lane * s); ctx.moveTo(x2, a[1] + (lane2 - st.v) * s); ctx.lineTo(x2, a[1] + (lane2 - st.v + st.lane) * s); ctx.stroke();
     }
-    txt('ESCALIER', a[0] + st[2] * s / 2, a[1] + st[3] * s / 2 + 4, { align: 'center', color: '#fde68a', size: 10 });
+  }
+  if (L !== 'roof') {
+    const edgePoint = (index, distance) => {
+      const p = GEOM.foot[index], q = GEOM.foot[(index + 1) % GEOM.foot.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      return [p[0] + (q[0] - p[0]) * distance / len, p[1] + (q[1] - p[1]) * distance / len];
+    };
+    ARCH.windows.filter(o => o.level === L).forEach(o => {
+      const p = GEOM.foot[o.edge], q = GEOM.foot[(o.edge + 1) % GEOM.foot.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const a = P(...edgePoint(o.edge, o.offset - o.width / 2)), b = P(...edgePoint(o.edge, o.offset + o.width / 2));
+      const nx = -(q[1] - p[1]) / len, ny = (q[0] - p[0]) / len, off = Math.max(2, s * .09);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+      [[a, b, 0], [a, b, off], [a, b, -off]].forEach(([x, y, d]) => {
+        ctx.beginPath(); ctx.moveTo(x[0] + nx * d, x[1] + ny * d); ctx.lineTo(y[0] + nx * d, y[1] + ny * d); ctx.stroke();
+      });
+    });
+    ARCH.doors.filter(o => o.level === L).forEach(o => {
+      const p = GEOM.foot[o.edge], q = GEOM.foot[(o.edge + 1) % GEOM.foot.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const a = P(...edgePoint(o.edge, o.offset - o.width / 2)), b = P(...edgePoint(o.edge, o.offset + o.width / 2));
+      const center = P(...edgePoint(o.edge, o.offset));
+      const nx = -(q[1] - p[1]) / len, ny = (q[0] - p[0]) / len, r = o.width * s;
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(a[0] + nx * r, a[1] + ny * r); ctx.stroke();
+      ctx.beginPath(); ctx.arc(a[0], a[1], r, Math.atan2(q[1] - p[1], q[0] - p[0]), Math.atan2(q[1] - p[1], q[0] - p[0]) + Math.PI / 2); ctx.stroke();
+      const shortLabel = o.label.startsWith('Entrée') ? 'ENTRÉE' : 'SORTIE';
+      txt(shortLabel, center[0] + nx * 9, center[1] + ny * 9, { align: 'center', bold: true, color: '#fbbf24', size: 8 });
+    });
   }
   if (L === 'r1' || L === 'r2') {
     ctx.strokeStyle = 'rgba(148,163,184,.55)'; ctx.lineWidth = 1;
@@ -395,16 +442,15 @@ function drawPlan(W, H) {
   // poteaux
   COLS.forEach(c => { const a = P(c[0], c[1]), w = Math.max(5, COL * s); ctx.fillStyle = '#5db7e8'; ctx.fillRect(a[0] - w / 2, a[1] - w / 2, w, w); });
   // Trame candidate uniquement: aucune section ni position n'est validée par l'A0.
-  ctx.save(); ctx.strokeStyle = '#f59e0b'; ctx.fillStyle = '#fbbf24'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+  ctx.save(); ctx.strokeStyle = 'rgba(245,158,11,.48)'; ctx.fillStyle = 'rgba(251,191,36,.78)'; ctx.lineWidth = 1; ctx.setLineDash([4, 5]);
   OFFICE_FRAME.rows.forEach(row => row.slice(0, -1).forEach((p, i) => {
     const a = P(p[0], p[1]), b = P(row[i + 1][0], row[i + 1][1]);
     ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
   }));
   OFFICE_FRAME.lines.forEach(line => { const a = P(line[0][0], line[0][1]), b = P(line[1][0], line[1][1]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
   ctx.setLineDash([]);
-  OFFICE_FRAME.columns.forEach(c => { const a = P(c[0], c[1]), w = Math.max(7, .32 * s); ctx.fillRect(a[0] - w / 2, a[1] - w / 2, w, w); ctx.strokeStyle = '#7c2d12'; ctx.strokeRect(a[0] - w / 2, a[1] - w / 2, w, w); ctx.strokeStyle = '#f59e0b'; });
+  OFFICE_FRAME.columns.forEach(c => { const a = P(c[0], c[1]), w = Math.max(5, .25 * s); ctx.fillRect(a[0] - w / 2, a[1] - w / 2, w, w); ctx.strokeStyle = 'rgba(124,45,18,.75)'; ctx.strokeRect(a[0] - w / 2, a[1] - w / 2, w, w); ctx.strokeStyle = 'rgba(245,158,11,.48)'; });
   ctx.restore();
-  txt('TRAME PROPOSÉE — À VALIDER', P(-4, 30.5)[0], P(-4, 30.5)[1], { bold: true, color: '#fbbf24', size: 10 });
   // cotes périmètre
   const edges = [[0, 1, 'N'], [1, 2, 'E'], [2, 3, 'S']];
   edges.forEach(e => {
@@ -495,7 +541,7 @@ function resetView() { state.zoom = 1; state.panX = 0; state.panY = 0; draw2D();
 // =====================================================================
 // VUE 3D (Three.js)
 // =====================================================================
-const v3 = { ready: false, active: false, fallback: false, fallbackCanvas: null, fallbackView: 'iso', fallbackYaw: -.65, fallbackPitch: .72, fallbackZoom: 1, uAmp: { value: 0 }, uH: { value: LV.top }, mats: [], pick: [], groups: {}, layers: { frame: true, slabs: true, env: true, found: true, equip: true, interior: true, candidate: true, notes: true }, deform: true, exag: 20, wire: false, sel: null };
+const v3 = { ready: false, active: false, fallback: false, fallbackCanvas: null, fallbackView: 'iso', fallbackYaw: -.65, fallbackPitch: .72, fallbackZoom: 1, uAmp: { value: 0 }, uH: { value: LV.top }, mats: [], pick: [], groups: {}, layers: { frame: true, slabs: true, env: true, openings: true, found: true, equip: true, interior: true, candidate: true, notes: true }, deform: true, exag: 20, wire: false, sel: null };
 
 function drawFallback3D() {
   const canvas = v3.fallbackCanvas;
@@ -550,10 +596,47 @@ function drawFallback3D() {
     drawPolygon([[x-r,y,z-r],[x+r,y,z-r],[x+r,y,z+r],[x-r,y,z+r]], 'rgba(123,135,152,.55)', '#94a3b8', 1);
   });
   if (v3.layers.env) foot.forEach((p, i) => {
-    const q = foot[(i + 1) % foot.length];
-    drawLine([p[0], 0, p[1]], [p[0], LV.top, p[1]], 'rgba(214,199,154,.75)', 1.5);
+    const q = foot[(i + 1) % foot.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const items = ARCH.doors.filter(o => o.edge === i).map(o => ({ ...o, sill: 0 }))
+      .concat(ARCH.windows.filter(o => o.edge === i));
+    const point = d => [p[0] + (q[0] - p[0]) * d / len, p[1] + (q[1] - p[1]) * d / len];
+    const cuts = [...new Set([0, len, ...items.flatMap(o => [o.offset - o.width / 2, o.offset + o.width / 2])])].sort((a, b) => a - b);
+    const band = (a, b, low, high) => {
+      if (high <= low) return;
+      const x = point(a), y = point(b);
+      drawPolygon([[x[0],low,x[1]],[y[0],low,y[1]],[y[0],high,y[1]],[x[0],high,x[1]]],
+        'rgba(214,199,154,.09)', 'rgba(214,199,154,.42)', .8);
+    };
+    for (let j = 0; j < cuts.length - 1; j++) {
+      const a = cuts[j], b = cuts[j + 1], mid = (a + b) / 2;
+      const gaps = items.filter(o => mid > o.offset - o.width / 2 && mid < o.offset + o.width / 2)
+        .map(o => [o.sill || 0, (o.sill || 0) + o.height]).sort((x, y) => x[0] - y[0]);
+      let low = 0;
+      gaps.forEach(gap => { band(a,b,low,gap[0]); low = Math.max(low,gap[1]); });
+      band(a,b,low,LV.top);
+    }
     drawLine([p[0], LV.top, p[1]], [q[0], LV.top, q[1]], '#d6c79a', 2);
   });
+  if (v3.layers.openings) {
+    const openingLine = (o, color) => {
+      const p = foot[o.edge], q = foot[(o.edge + 1) % foot.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const at = d => [p[0] + (q[0] - p[0]) * d / len, p[1] + (q[1] - p[1]) * d / len];
+      const a = at(o.offset - o.width / 2), b = at(o.offset + o.width / 2), sill = o.sill || 0, top = sill + (o.height || 2.4);
+      drawPolygon([[a[0],sill,a[1]],[b[0],sill,b[1]],[b[0],top,b[1]],[a[0],top,a[1]]],
+        color === '#38bdf8' ? 'rgba(56,189,248,.34)' : 'rgba(245,158,11,.38)', color, 1.8);
+      drawLine([a[0], sill, a[1]], [a[0], top, a[1]], color, 2.4);
+      drawLine([b[0], sill, b[1]], [b[0], top, b[1]], color, 2.4);
+      drawLine([a[0], top, a[1]], [b[0], top, b[1]], color, 2.4);
+      if (o.sill) drawLine([a[0], sill, a[1]], [b[0], sill, b[1]], color, 2.2);
+      else drawLine([a[0], sill + .1, a[1]], [b[0], top - .1, b[1]], '#fbbf24', 1.6);
+      if (o.storefront) {
+        drawLine([a[0], sill, a[1]], [a[0], top, a[1]], '#bae6fd', 1);
+        drawLine([b[0], sill, b[1]], [b[0], top, b[1]], '#bae6fd', 1);
+      }
+    };
+    ARCH.windows.forEach(o => openingLine(o, '#38bdf8'));
+    ARCH.doors.forEach(o => openingLine(o, '#f59e0b'));
+  }
   if (v3.layers.frame) {
     COLS.forEach(c => drawLine([c[0], 0, c[1]], [c[0], LV.roof, c[1]], '#5db7e8', Math.max(2, scale * .1)));
     [LV.r1, LV.r2, LV.roof].forEach(level => {
@@ -586,15 +669,32 @@ function drawFallback3D() {
     const center = [m[0]+m[2]/2,y,m[1]+m[3]/2]; drawLabel('Machine ' + (i + 1), center, '#bae6fd');
   });
   if (v3.layers.interior) {
-    const st = GEOM.stair;
-    for (let level of [LV.rdc, LV.r1, LV.r2]) {
-      drawPolygon([[st[0],level,st[1]],[st[0]+st[2],level,st[1]],[st[0]+st[2],level,st[1]+st[3]],[st[0],level,st[1]+st[3]]], 'rgba(251,191,36,.16)', '#fbbf24', 1.2);
-    }
-    for (let i = 1; i < 7; i++) {
-      const z = st[1] + st[3] * i / 7;
-      drawLine([st[0], LV.rdc, z], [st[0]+st[2], LV.rdc, z], '#fbbf24', 1);
-    }
-    drawLabel('ESCALIER REPÉRÉ', [st[0]+st[2]/2, LV.r1+.5, st[1]+st[3]/2], '#fde68a');
+    const st = ARCH.stair, run = (st.length - st.landing) / 2, lane2 = st.v + st.width - st.lane;
+    [[LV.rdc, LV.r1, 30], [LV.r1, LV.r2, 18]].forEach(([low, high, risers]) => {
+      const half = risers / 2, mid = (low + high) / 2, tread = run / half;
+      for (let i = 0; i < half; i++) {
+        const y1 = low + (mid - low) * (i + 1) / half, u1 = st.u + tread * (i + .5);
+        drawPolygon([[u1-tread/2,y1,st.v+.08],[u1+tread/2,y1,st.v+.08],[u1+tread/2,y1,st.v+st.lane],[u1-tread/2,y1,st.v+st.lane]], 'rgba(251,191,36,.72)', '#fde68a', 1);
+        const y2 = mid + (high - mid) * (i + 1) / half, u2 = st.u + run + st.landing + run - tread * (i + .5);
+        drawPolygon([[u2-tread/2,y2,lane2],[u2+tread/2,y2,lane2],[u2+tread/2,y2,lane2+st.lane],[u2-tread/2,y2,lane2+st.lane]], 'rgba(251,191,36,.72)', '#fde68a', 1);
+      }
+      drawPolygon([[st.u+run,mid,st.v],[st.u+run+st.landing,mid,st.v],[st.u+run+st.landing,mid,st.v+st.width],[st.u+run,mid,st.v+st.width]], 'rgba(251,191,36,.35)', '#fbbf24', 1.4);
+      drawLine([st.u,low+.9,st.v+.08],[st.u+run,mid+.9,st.v+.08],'#fde68a',2);
+      drawLine([st.u,low+.9,st.v+st.lane],[st.u+run,mid+.9,st.v+st.lane],'#fde68a',2);
+      drawLine([st.u+run+st.landing,mid+.9,lane2],[st.u+st.length,high+.9,lane2],'#fde68a',2);
+      drawLine([st.u+run+st.landing,mid+.9,lane2+st.lane],[st.u+st.length,high+.9,lane2+st.lane],'#fde68a',2);
+      drawLine([st.u,low,st.v+.06],[st.u+run,mid,st.v+.06],'#f59e0b',2);
+      drawLine([st.u,low,st.v+st.lane-.06],[st.u+run,mid,st.v+st.lane-.06],'#f59e0b',2);
+      drawLine([st.u+st.length,high,lane2+.06],[st.u+run+st.landing,mid,lane2+.06],'#f59e0b',2);
+      drawLine([st.u+st.length,high,lane2+st.lane-.06],[st.u+run+st.landing,mid,lane2+st.lane-.06],'#f59e0b',2);
+      for (let i = 0; i <= half; i += 3) {
+        const u1 = st.u + run * i / half, y1 = low + (mid - low) * i / half;
+        const u2 = st.u + st.length - run * i / half, y2 = high - (high - mid) * i / half;
+        [st.v + .06, st.v + st.lane - .06].forEach(z => drawLine([u1,y1,z],[u1,y1+.9,z],'#fde68a',1.2));
+        [lane2 + .06, lane2 + st.lane - .06].forEach(z => drawLine([u2,y2,z],[u2,y2+.9,z],'#fde68a',1.2));
+      }
+    });
+    drawLabel('ESCALIER 2 VOLÉES + PALIER', [st.u + st.length / 2, LV.r1 + .5, st.v + st.width / 2], '#fde68a');
   }
   if (v3.deform && state.load > 0) {
     const sm = seismic(), from = project(-14, LV.r1, 16), to = project(-10, LV.r1, 16);
@@ -651,9 +751,70 @@ function slab(g, poly, top, th, color, meta, o) {
   return addMesh(g, geo, color, meta, o);
 }
 function wall(g, p, q, h, th, color, meta, o) {
+  return wallBand(g, p, q, 0, h, th, color, meta, o);
+}
+function wallBand(g, p, q, bottom, h, th, color, meta, o) {
+  if (h <= 0.01) return null;
   const len = Math.hypot(q[0] - p[0], q[1] - p[1]), ang = Math.atan2(q[1] - p[1], q[0] - p[0]);
-  const geo = new THREE.BoxGeometry(len, h, th, 1, 12, 1); geo.rotateY(-ang); geo.translate((p[0] + q[0]) / 2, h / 2, (p[1] + q[1]) / 2);
+  const geo = new THREE.BoxGeometry(len, h, th, 1, Math.max(1, Math.ceil(h / 1.2)), 1); geo.rotateY(-ang);
+  geo.translate((p[0] + q[0]) / 2, bottom + h / 2, (p[1] + q[1]) / 2);
   return addMesh(g, geo, color, meta, o);
+}
+function orientedPanel(g, p, q, y, h, th, color, meta, o) {
+  const len = Math.hypot(q[0] - p[0], q[1] - p[1]), ang = Math.atan2(q[1] - p[1], q[0] - p[0]);
+  const geo = new THREE.BoxGeometry(len, h, th); geo.rotateY(-ang);
+  geo.translate((p[0] + q[0]) / 2, y, (p[1] + q[1]) / 2);
+  return addMesh(g, geo, color, meta, o);
+}
+function edgePoint(edge, distance) {
+  const p = GEOM.foot[edge], q = GEOM.foot[(edge + 1) % GEOM.foot.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+  return [p[0] + (q[0] - p[0]) * distance / len, p[1] + (q[1] - p[1]) * distance / len];
+}
+function buildFacadeEdge(env, openings, p, q, edge) {
+  const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+  const items = ARCH.doors.filter(o => o.edge === edge).map(o => ({ ...o, sill: 0, kind: 'door' }))
+    .concat(ARCH.windows.filter(o => o.edge === edge).map(o => ({ ...o, kind: 'window' })));
+  items.forEach(o => {
+    if (o.offset - o.width / 2 < 0 || o.offset + o.width / 2 > len) throw new Error('Ouverture hors façade ' + edge + ': ' + (o.label || o.offset));
+  });
+  const cuts = [...new Set([0, len, ...items.flatMap(o => [o.offset - o.width / 2, o.offset + o.width / 2])])].sort((a, b) => a - b);
+  const point = d => [p[0] + (q[0] - p[0]) * d / len, p[1] + (q[1] - p[1]) * d / len];
+  const wallMeta = { title: 'Façade architecturale', rows: [['Façade', String(edge + 1)], ['Hauteur', f2(LV.top) + ' m']], note: 'Ouvertures schématiques relevées sur le plan A0.' };
+  for (let i = 0; i < cuts.length - 1; i++) {
+    const a = cuts[i], b = cuts[i + 1], mid = (a + b) / 2;
+    const active = items.filter(o => mid > o.offset - o.width / 2 && mid < o.offset + o.width / 2)
+      .map(o => [o.sill, o.sill + o.height]).sort((x, y) => x[0] - y[0]);
+    let bottom = 0;
+    active.forEach(r => {
+      if (r[0] > bottom) wallBand(env, point(a), point(b), bottom, r[0] - bottom, .3, 0xd6c79a, wallMeta, { opacity: .38 });
+      bottom = Math.max(bottom, r[1]);
+    });
+    if (bottom < LV.top) wallBand(env, point(a), point(b), bottom, LV.top - bottom, .3, 0xd6c79a, wallMeta, { opacity: .38 });
+  }
+  const tangent = [(q[0] - p[0]) / len, (q[1] - p[1]) / len], normal = [-tangent[1], tangent[0]];
+  items.forEach(o => {
+    const a = point(o.offset - o.width / 2), b = point(o.offset + o.width / 2);
+    const offsetPoint = x => [x[0] + normal[0] * .18, x[1] + normal[1] * .18];
+    const aa = offsetPoint(a), bb = offsetPoint(b), sill = o.sill, h = o.height;
+    const meta = { title: o.kind === 'door' ? o.label : (o.storefront ? 'Vitrine showroom' : 'Fenêtre de façade'), rows: [['Type', o.kind === 'door' ? 'Porte' : 'Menuiserie vitrée'], ['Largeur indicative', f2(o.width) + ' m'], ['Hauteur indicative', f2(h) + ' m']], note: 'Position et dimensions schématiques à confirmer sur le dossier architectural détaillé.' };
+    orientedPanel(openings, aa, bb, sill + h / 2, Math.max(.05, h - .08), .08, o.kind === 'door' ? 0x713f12 : 0x38bdf8, meta, { opacity: o.kind === 'door' ? .72 : .58 });
+    const frame = o.kind === 'door' ? 0xf59e0b : 0xbae6fd, bar = .07;
+    orientedPanel(openings, aa, bb, sill + bar / 2, bar, .12, frame, null);
+    orientedPanel(openings, aa, bb, sill + h - bar / 2, bar, .12, frame, null);
+    for (const pt of [aa, bb]) {
+      const e = [pt[0] + tangent[0] * bar, pt[1] + tangent[1] * bar];
+      orientedPanel(openings, pt, e, sill + h / 2, h, .12, frame, null);
+    }
+    if (o.kind === 'window') orientedPanel(openings, point(o.offset - o.width * .08), point(o.offset + o.width * .08), sill + h / 2, h, .1, frame, null);
+  });
+}
+function beam3D(g, a, b, width, color, meta) {
+  const start = new THREE.Vector3(a[0], a[1], a[2]), end = new THREE.Vector3(b[0], b[1], b[2]);
+  const direction = end.clone().sub(start), length = direction.length();
+  const mesh = addMesh(g, new THREE.BoxGeometry(width, length, width), color, meta);
+  mesh.position.copy(start.add(end).multiplyScalar(.5));
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+  return mesh;
 }
 function label(g, text, pos, o) {
   o = o || {}; const fs = o.size || 44, cv = document.createElement('canvas'), c = cv.getContext('2d'), font = '600 ' + fs + 'px "JetBrains Mono", monospace';
@@ -669,7 +830,7 @@ function build3D() {
   if (v3.root) { v3.scene.remove(v3.root); v3.root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
   v3.mats.length = 0; v3.pick.length = 0; v3.sel = null;
   const root = new THREE.Group(); v3.root = root; v3.scene.add(root);
-  const g = {}; ['frame', 'slabs', 'env', 'found', 'equip', 'interior', 'candidate', 'notes', 'force'].forEach(k => { g[k] = new THREE.Group(); root.add(g[k]); g[k].visible = k === 'force' ? false : v3.layers[k]; }); v3.groups = g;
+  const g = {}; ['frame', 'slabs', 'env', 'openings', 'found', 'equip', 'interior', 'candidate', 'notes', 'force'].forEach(k => { g[k] = new THREE.Group(); root.add(g[k]); g[k].visible = k === 'force' ? false : v3.layers[k]; }); v3.groups = g;
   const F = GEOM.foot;
 
   // poteaux
@@ -692,18 +853,41 @@ function build3D() {
   slab(g.slabs, F, LV.roof, 0.4, 0x8b97ab, { title: 'Dalle de toiture-terrasse', rows: [['Dessus de dalle', '+12,20 m'], ['Surface', f1(AREA.roof) + ' m²']] }, { opacity: .5 });
 
   // enveloppe + acrotère
-  F.forEach((p, i) => { const q = F[(i + 1) % F.length]; wall(g.env, p, q, LV.top, 0.3, 0xd6c79a, { title: 'Mur de façade', rows: [['Hauteur', '13,70 m (acrotère compris)'], ['Longueur', f2(Math.hypot(q[0] - p[0], q[1] - p[1])) + ' m'], ['Épaisseur', '≈ 30 cm']], note: i >= 3 ? 'Pan coupé arrondi du showroom simplifié en facettes.' : null }, { opacity: .38 }); });
+  F.forEach((p, i) => {
+    const q = F[(i + 1) % F.length];
+    buildFacadeEdge(g.env, g.openings, p, q, i);
+  });
 
   // fondations
   COLS.forEach(c => box(g.found, c[0], -0.25, c[1], SEM, 0.5, SEM, 0x7b8798, { title: 'Semelle isolée', rows: [['Dimensions', '1,90 × 1,90 m (S2 du dossier)'], ['Contrainte sol', 'σ = 0,20 MPa (dossier)']], note: 'Schématique : étude de sol G2 en attente.' }));
 
-  // Escalier identifié sur les plans architecturaux
-  const st = GEOM.stair;
-  for (let i = 0; i < 7; i++) {
-    const z = st[1] + (st[3] * i / 7), y = LV.rdc + i * (LV.r1 - LV.rdc) / 7;
-    box(g.interior, st[0] + st[2] / 2, y, z, st[2], .12, st[3] / 7, 0xfbbf24,
-      { title: 'Escalier principal', rows: [['Position', 'Zone sud-ouest / RDC du plan'], ['Liaisons', 'RDC → R+1 → R+2 visibles sur le plan'], ['Statut', 'Emprise indicative']], note: 'Nombre de marches, sens, volées, recoupement, semelles et garde-corps : à reprendre sur le plan d’exécution.' }, { opacity: .72 });
-  }
+  // Escalier à deux volées avec palier; géométrie schématique relevée sur le plan A0.
+  const st = ARCH.stair, run = (st.length - st.landing) / 2, lane2 = st.v + st.width - st.lane;
+  const stairMeta = { title: 'Escalier architectural — 2 volées', rows: [['Implantation', 'Noyau showroom / administration'], ['Configuration', 'Deux volées en retour avec palier intermédiaire'], ['Liaisons représentées', 'RDC → R+1 → R+2']], note: 'Cotes, trémie, ferraillage, garde-corps et appuis à confirmer par les plans d’exécution.' };
+  [[LV.rdc, LV.r1, 30], [LV.r1, LV.r2, 18]].forEach(([low, high, risers]) => {
+    const half = risers / 2, mid = (low + high) / 2, tread = run / half;
+    for (let i = 0; i < half; i++) {
+      const y1 = low + (mid - low) * (i + 1) / half, u1 = st.u + tread * (i + .5);
+      box(g.interior, u1, y1 - .06, st.v + st.lane / 2, tread + .02, .12, st.lane - .08, 0xfbbf24, stairMeta, { opacity: .88 });
+      const y2 = mid + (high - mid) * (i + 1) / half, u2 = st.u + st.length - tread * (i + .5);
+      box(g.interior, u2, y2 - .06, lane2 + st.lane / 2, tread + .02, .12, st.lane - .08, 0xfbbf24, stairMeta, { opacity: .88 });
+    }
+    box(g.interior, st.u + run + st.landing / 2, mid - .06, st.v + st.width / 2, st.landing, .12, st.width, 0xf59e0b, stairMeta, { opacity: .9 });
+    [[st.u, low + .92, st.u + run, mid + .92, st.v + .06], [st.u, low + .92, st.u + run, mid + .92, st.v + st.lane - .06],
+      [st.u + st.length, high + .92, st.u + run + st.landing, mid + .92, lane2 + .06],
+      [st.u + st.length, high + .92, st.u + run + st.landing, mid + .92, lane2 + st.lane - .06]].forEach(r =>
+      beam3D(g.interior, [r[0], r[1], r[4]], [r[2], r[3], r[4]], .06, 0xfde68a, stairMeta));
+    beam3D(g.interior, [st.u, low, st.v + .06], [st.u + run, mid, st.v + .06], .09, 0xf59e0b, stairMeta);
+    beam3D(g.interior, [st.u, low, st.v + st.lane - .06], [st.u + run, mid, st.v + st.lane - .06], .09, 0xf59e0b, stairMeta);
+    beam3D(g.interior, [st.u + st.length, high, lane2 + .06], [st.u + run + st.landing, mid, lane2 + .06], .09, 0xf59e0b, stairMeta);
+    beam3D(g.interior, [st.u + st.length, high, lane2 + st.lane - .06], [st.u + run + st.landing, mid, lane2 + st.lane - .06], .09, 0xf59e0b, stairMeta);
+    for (let i = 0; i <= half; i += 3) {
+      const u1 = st.u + run * i / half, y1 = low + (mid - low) * i / half;
+      const u2 = st.u + st.length - run * i / half, y2 = high - (high - mid) * i / half;
+      [st.v + .06, st.v + st.lane - .06].forEach(z => beam3D(g.interior, [u1, y1, z], [u1, y1 + .92, z], .05, 0xfde68a, stairMeta));
+      [lane2 + .06, lane2 + st.lane - .06].forEach(z => beam3D(g.interior, [u2, y2, z], [u2, y2 + .92, z], .05, 0xfde68a, stairMeta));
+    }
+  });
 
   // Ossature d'étude distincte de l'ossature documentée; ne pas utiliser au calcul.
   const candidateMeta = { title: 'Élément structurel proposé — non validé', rows: [['Zone', 'Administration / showroom'], ['Source', 'Trame de coordination proposée à partir des plans architecturaux'], ['Dimensionnement', 'Non réalisé; aucun élément inclus dans le calcul sismique']], note: 'Position, matériau, section et rôle porteur à confirmer par les plans structure, la note de calcul et le bureau de contrôle.' };
@@ -814,7 +998,7 @@ function renderConcord() {
     ['Plancher +6,10', 'Coupes : sur toute la longueur ; plan R+1 : « Manufacture »', 'Sur toute l’emprise', cf],
     ['Plancher +9,40', 'Zone bureaux uniquement, « Vide sur Manufacture »', 'Zone bureaux uniquement', ok],
     ['Poteaux', 'Trame ≈ 8 m visible, sections non cotées', 'Trame déduite, 35×35 du dossier', cf],
-    ['Fondations, voiles BA, escalier', 'Non figurés sur le plan A0', 'Semelles 1,90 × 1,90 m (dossier), voiles et escalier non modélisés', cf],
+    ['Escalier principal', 'Deux volées et palier repérés au plan architectural; représentation 3D ajoutée', 'Confirmer cotes, trémie, niveaux, structure, garde-corps et appuis sur le plan d’exécution', cf],
     ['Magasin, local technique, abords', 'Figurés au RDC (angle est), voiries et parkings', 'Non modélisés', cf],
     ['Voiles BA / noyaux / contreventement', 'Non visibles sur les plans A0 disponibles', 'Non modélisés : aucune rigidité latérale liée à ces éléments n’est prise en compte', ec],
     ['Escaliers', 'Circulation principale visible sur les plans RDC / R+1 / R+2', 'Emprise reprise approximativement; géométrie de marches, recoupement, appuis et ferraillage à confirmer', cf],
@@ -840,7 +1024,7 @@ function renderBetInspection() {
   ];
   const missing = [
     ['Voiles BA', 'Non cotés sur A0', 'Équivalent de contreventement pour chaque sens'],
-    ['Escaliers', 'Volée principale visible sur les plans; recoupement non coté', 'Reprendre sens, emmarchement, trémie, palées, appuis et ferraillage'],
+    ['Escaliers', 'Deux volées et palier représentés en schéma à partir des plans de niveaux', 'Confirmer sens, emmarchement, trémie, appuis, garde-corps et ferraillage sur plans d’exécution'],
     ['Noyau technique', 'Non identifié', 'Plancher, ouvertures, raidissement vertical'],
     ['Fondations', 'S2 seulement dans dossier', 'Armatures, semelles filantes, reprise en sous-sol'],
     ['Murs intérieurs / cloisons', 'Plans de distribution présents; nature porteuse non indiquée', 'Distinguer cloisons porteuses, allègements, percements et gaines'],
@@ -848,7 +1032,7 @@ function renderBetInspection() {
   ];
   document.getElementById('concord').innerHTML =
     '<div class="concord-table-wrap p-3 sm:p-4">' +
-    '<div class="bet-card mb-3"><h4>Inspection technique — réserves critiques</h4><p>Le modèle actuel est une maquette géométrique et ne constitue ni une note de calcul ni un plan d’exécution. Les voiles, escaliers, ferraillages, géotechnique et charges machines doivent être intégrés avant tout ferraillage ou terrassement.</p></div>' +
+    '<div class="bet-card mb-3"><h4>Inspection technique — réserves critiques</h4><p>Le modèle actuel est une maquette géométrique et ne constitue ni une note de calcul ni un plan d’exécution. La structure et le ferraillage des escaliers, les voiles, la géotechnique et les charges machines doivent être vérifiés avant tout ferraillage ou terrassement.</p></div>' +
     '<div class="reserve-grid"><div class="reserve-row text-slate-400 font-semibold"><span>Donnée manquante</span><span>Constat</span><span>Correction attendue</span></div>' +
     missing.map(r => '<div class="reserve-row"><span class="text-slate-200 font-semibold">' + r[0] + '</span><span class="text-slate-300">' + r[1] + '</span><span class="text-amber-300">' + r[2] + '</span></div>').join('') +
     '</div><div class="bet-card mt-3"><h4>Pièces nécessaires avant calcul B.E.T.</h4>' +
@@ -867,7 +1051,7 @@ function renderCalcNote() {
     ['5. Charges héritées non vérifiées', 'Les valeurs 8 kN/m² (planchers) et 7 kN/m² (toiture) sont des hypothèses de l’ancienne maquette.', 'Charges permanentes, exploitation, vent et actions des équipements à établir depuis les documents du projet; rien ici n’est validé.'],
     ['6. Hypothèses sismiques illustratives', 'A = 0,14 g, S = 1,20, D = ' + state.D.toFixed(1).replace('.', ',') + ', I = 1,00 et K = ' + state.K.toFixed(1).replace('.', ',') + ' sont conservés uniquement pour démontrer les commandes.', 'Zone, classe de sol, catégorie, système résistant et coefficients non confirmés : ces paramètres ne sont pas utilisables pour dimensionner.'],
     ['7. Indice d’effort', 'Indice V* = ' + f2(s.coef) + ' × W* = ' + fi(s.V) + ' kN selon le modèle pédagogique existant.', 'Ce résultat n’est pas l’effort tranchant réglementaire RPS et n’est pas une preuve de conformité.'],
-    ['8. Masse estimative W*', 'W* = ' + fi(s.Wt) + ' kN sous hypothèses de charges surfaciques uniformes.', 'Trame orange administration/showroom non incluse; voiles, charges réelles, machines et escalier non modélisés.'],
+    ['8. Masse estimative W*', 'W* = ' + fi(s.Wt) + ' kN sous hypothèses de charges surfaciques uniformes.', 'Trame orange exclue; voiles, charges réelles des machines et poids exact de l’escalier non calculés.'],
     ['9. Déformation graphique', 'Indicateur proportionnel à h = ' + f2(LV.roof) + ' m, soit ' + f1(s.topMm) + ' mm à la valeur de curseur actuelle.', 'Déformée illustrée, sans analyse modale, spectre, dérive d’étage ni vérification RPS.'],
     ['10. Fondations', 'Semelles S2 1,90×1,90 m et σsol 0,20 MPa sont reprises de l’ancienne maquette uniquement.', 'À ne pas utiliser avant obtention de la G2, du plan de fondations et des vérifications de tassement/portance.'],
     ['11. Ossature administration/showroom', OFFICE_FRAME.columns.length + ' poteaux et leurs liaisons en orange représentent une trame de coordination proposée.', 'Emplacements et continuité à confirmer; aucune section choisie, aucun voile inventé, aucune participation au calcul.'],
@@ -888,8 +1072,8 @@ function renderCalcNote() {
 const TITLES = { 1: 'Modèle 3D — usine calée sur le plan A0', 2: 'Plans par niveau — repère local U / V', 3: 'Coupes — niveaux et déformée illustrative', 4: 'Concordance avec le plan A0', 5: 'Inspection B.E.T. — réserves techniques', 6: 'Indicateurs de calcul — non réglementaires' };
 const TAB_NAMES = { 1: '1. Modèle 3D', 2: '2. Plans par niveau', 3: '3. Coupes et séisme', 4: '4. Concordance avec le plan A0', 5: '5. Inspection B.E.T.', 6: '6. Note de calcul' };
 const LEGENDS = {
-  1: [['#5db7e8', 'Ossature principale (trame relevée)'], ['#f59e0b', 'Ossature aile (proposition non validée)'], ['#7c8aa0', 'Planchers'], ['#d6c79a', 'Façades'], ['#0ea5e9', 'Machines'], ['#fb7185', 'Forces sismiques']],
-  2: [['#5db7e8', 'Poteaux (trame relevée)'], ['#f59e0b', 'Poteaux proposés — à valider'], ['#d6c79a', 'Façades'], ['#0ea5e9', 'Machines'], ['#38bdf8', 'Zone bureaux']],
+  1: [['#5db7e8', 'Ossature principale (trame relevée)'], ['#f59e0b', 'Ossature aile (proposition non validée)'], ['#7c8aa0', 'Planchers'], ['#d6c79a', 'Façades'], ['#38bdf8', 'Fenêtres / vitrines'], ['#f59e0b', 'Portes'], ['#0ea5e9', 'Machines'], ['#fb7185', 'Forces sismiques']],
+  2: [['#5db7e8', 'Poteaux (trame relevée)'], ['#f59e0b', 'Poteaux proposés — à valider'], ['#d6c79a', 'Façades'], ['#38bdf8', 'Fenêtres'], ['#f59e0b', 'Portes / accès'], ['#fbbf24', 'Escalier 2 volées'], ['#0ea5e9', 'Machines'], ['#38bdf8', 'Zone bureaux']],
   3: [['#5db7e8', 'Poteaux'], ['#7c8aa0', 'Planchers'], ['#d6c79a', 'Façades'], ['#fb7185', 'Forces sismiques']],
   4: [['#6ee7b7', 'Conforme'], ['#fcd34d', 'À confirmer'], ['#fda4af', 'Écart']],
   5: [['#fb7185', 'Réserve critique'], ['#fcd34d', 'Pièce manquante'], ['#38bdf8', 'Information à fournir']],
@@ -912,7 +1096,7 @@ function setTools() {
 function renderPanel() {
   const p = document.getElementById('rightPanel'), sm = seismic();
   if (state.tab === 1) {
-    const L = v3.layers, layers = [['frame', 'Ossature principale'], ['candidate', 'Ossature aile (proposition)'], ['slabs', 'Planchers'], ['env', 'Façades'], ['found', 'Fondations'], ['equip', 'Machines et MC'], ['interior', 'Escaliers et intérieur'], ['notes', 'Cotes et étiquettes']];
+    const L = v3.layers, layers = [['frame', 'Ossature principale'], ['candidate', 'Ossature aile (proposition)'], ['slabs', 'Planchers'], ['env', 'Façades'], ['openings', 'Portes et fenêtres'], ['found', 'Fondations'], ['equip', 'Machines et MC'], ['interior', 'Escaliers 2 volées + palier'], ['notes', 'Cotes et étiquettes']];
     p.innerHTML = '<h3 class="text-sm font-bold text-white border-b border-slate-800 pb-2">Modèle 3D</h3>' +
       '<div class="grid grid-cols-4 gap-1.5">' + [['iso', 'Isométrique'], ['face', 'Sud'], ['side', 'Ouest'], ['plan', 'Plan']].map(v => '<button type="button" data-view="' + v[0] + '" class="btn">' + v[1] + '</button>').join('') + '</div>' +
       '<div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-slate-300">' + layers.map(l => '<label class="flex items-center gap-2"><input type="checkbox" data-layer="' + l[0] + '"' + (L[l[0]] ? ' checked' : '') + ' class="accent-sky-400"> ' + l[1] + '</label>').join('') + '</div>' +
@@ -922,6 +1106,7 @@ function renderPanel() {
       '<label class="flex items-center gap-2 text-slate-200"><input id="v3Wire" type="checkbox"' + (v3.wire ? ' checked' : '') + ' class="accent-sky-400"> Maillage filaire</label></div>' +
       '<div id="v3Info" class="p-2.5 rounded bg-slate-950 border border-slate-800 text-[11px] min-h-[96px]"></div>' +
       '<div class="bet-card"><h4>Administration / showroom</h4><p>Le plan A0 montre les locaux, mais ne donne pas leur ossature porteuse. En orange : une trame de coordination proposée, non dimensionnée et exclue du calcul sismique.</p></div>' +
+      '<div class="bet-card"><h4>Accès et enveloppe</h4><p>Entrées stockage/showroom, deux sorties atelier, fenêtres de façade et vitrine sont représentées d’après l’A0. Dimensions des menuiseries à confirmer sur les plans architecturaux détaillés.</p></div>' +
       '<div class="text-[11px] text-slate-400 grid grid-cols-3 gap-2">' +
       [['Poteaux', COLS.length], ['Emprise', fi(AREA.rdc) + ' m²'], ['Surf. planchers', fi(AREA.total - AREA.roof) + ' m²']].map(c => '<div class="rounded bg-slate-950/80 border border-slate-800 p-2"><div class="text-slate-500">' + c[0] + '</div><div class="mono text-slate-100">' + c[1] + '</div></div>').join('') + '</div>';
     p.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
