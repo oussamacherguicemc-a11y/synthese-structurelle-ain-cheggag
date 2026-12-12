@@ -1,7 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Synthèse structurelle interactive de l'usine SO.CHAI.T.EL à Aïn Cheggag.">
 <title>Synthèse structurelle Aïn Cheggag</title>
-<meta name="claude:search" content="Visualisation interactive de la structure d'une usine à Aïn Cheggag (Séfrou), calée sur le plan A0 de l'architecte du 07/12/2026. Modèle 3D orbitable, plans par niveau, coupes, déformée sismique illustrative RPS 2000 zone 3 et tableau de concordance avec le plan. Ressemble à une maquette BIM simplifiée.">
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -12,14 +15,20 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <style>
-  :root { color-scheme: dark; }
-  body { font-family: 'Inter', system-ui, sans-serif; background: #0b1120; color: #e2e8f0; overflow-x: hidden; }
+  *, *::before, *::after { box-sizing: border-box; }
+  :root { color-scheme: dark; scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body { margin: 0; min-width: 320px; font-family: 'Inter', system-ui, sans-serif; background: #0b1120; color: #e2e8f0; overflow-x: hidden; }
   .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
   .gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   .cad-grid-bg { background-image: linear-gradient(to right, rgba(56,189,248,.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(56,189,248,.05) 1px, transparent 1px); background-size: 24px 24px; }
   input[type="range"] { accent-color: #38bdf8; }
   #simCanvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
-  #view3d canvas { display: block; }
+  #view3d canvas { display: block; width: 100%; height: 100%; }
+  #rightPanel { overflow-wrap: anywhere; }
+  .tab-btn { flex: 0 0 auto; }
+  .drawing-stage { height: clamp(360px, 62vh, 680px); min-height: 360px; }
+  .concord-table-wrap { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+  .concord-table { min-width: 760px; }
   .btn { padding: .4rem .7rem; border-radius: .5rem; font-size: .75rem; font-weight: 600; border: 1px solid #334155; background: #1e293b; color: #e2e8f0; }
   .btn:hover { background: #334155; }
   .btn.on { background: #0ea5e9; border-color: #38bdf8; color: #06121f; }
@@ -30,13 +39,15 @@
   .p-warn { background: rgba(251,191,36,.18); color: #fcd34d; }
   .p-bad { background: rgba(244,63,94,.18); color: #fda4af; }
 </style>
+</head>
+<body>
 
 <div class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
 
   <div class="bg-amber-950/90 border-b border-amber-500/50 text-amber-200 py-2 gutter text-xs sm:text-sm font-medium flex flex-wrap items-center justify-between gap-2">
-    <div class="flex items-center gap-2">
-      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-amber-500 text-slate-950">NON BPE — PRÉLIMINAIRE</span>
-      <span>Modèle schématique calé sur le plan A0 de l'architecte du 07/12/2026. Étude préliminaire : ne pas utiliser pour l'exécution avant levée des réserves (étude de sol, plans DWG, données machines, plan de structure).</span>
+    <div class="flex flex-wrap items-start gap-2 min-w-0 flex-1">
+      <span class="inline-flex shrink-0 items-center px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-amber-500 text-slate-950">NON BPE — PRÉLIMINAIRE</span>
+      <span class="min-w-0 flex-1">Modèle schématique calé sur le plan A0 de l'architecte du 07/12/2026. Étude préliminaire : ne pas utiliser pour l'exécution avant levée des réserves (étude de sol, plans DWG, données machines, plan de structure).</span>
     </div>
     <span class="mono text-[11px] text-amber-300/90">RPS 2000 (rév. 2011) • ZONE 3</span>
   </div>
@@ -70,7 +81,7 @@
         <div id="viewTools" class="flex flex-wrap items-center gap-1.5"></div>
       </div>
 
-      <div id="stage" class="relative w-full h-[440px] sm:h-[540px] lg:h-[600px] cad-grid-bg">
+      <div id="stage" class="drawing-stage relative w-full cad-grid-bg">
         <canvas id="simCanvas"></canvas>
         <div id="view3d" class="hidden absolute inset-0"></div>
         <div id="concord" class="hidden absolute inset-0 overflow-auto bg-slate-900"></div>
@@ -203,11 +214,12 @@ let view2 = null;
 function resizeCanvas() {
   const r = canvas.parentElement.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.max(300, Math.floor(r.width * dpr));
-  canvas.height = Math.max(260, Math.floor(r.height * dpr));
+  canvas.width = Math.max(1, Math.floor(r.width * dpr));
+  canvas.height = Math.max(1, Math.floor(r.height * dpr));
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   draw2D();
 }
+new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
 
 function txt(t, x, y, o) {
   o = o || {};
@@ -513,7 +525,7 @@ function renderConcord() {
     ['Magasin, local technique, abords', 'Figurés au RDC (angle est), voiries et parkings', 'Non modélisés', cf]
   ];
   document.getElementById('concord').innerHTML =
-    '<div class="p-3 sm:p-4"><table class="tbl w-full text-xs text-left border-collapse"><thead><tr class="text-slate-400 border-b border-slate-700"><th>Élément</th><th>Plan A0 (07/12/2026)</th><th>Application</th><th>Statut</th></tr></thead><tbody>' +
+    '<div class="concord-table-wrap p-3 sm:p-4"><table class="tbl concord-table w-full text-xs text-left border-collapse"><thead><tr class="text-slate-400 border-b border-slate-700"><th>Élément</th><th>Plan A0 (07/12/2026)</th><th>Application</th><th>Statut</th></tr></thead><tbody>' +
     rows.map(r => '<tr><td class="font-semibold text-slate-200">' + r[0] + '</td><td class="text-slate-300">' + r[1] + '</td><td class="text-slate-300">' + r[2] + '</td><td>' + r[3] + '</td></tr>').join('') +
     '</tbody></table></div>';
 }
@@ -571,10 +583,13 @@ function renderPanel() {
       '<tr><td class="py-1.5 font-sans text-slate-200 font-semibold">Total planchers (RDC, R+1, R+2)</td><td class="py-1.5 text-right text-emerald-300 font-semibold">' + f1(a.rdc + a.r1 + a.r2) + ' m²</td></tr></tbody></table>' +
       '<p class="text-[11px] text-slate-400">Valeurs calculées sur le contour relevé (±0,3 m). Le plan A0 n’indique que la surface de la manufacture (1 328 m²) : les surfaces par niveau sont à valider avec l’architecte.</p>';
   } else if (state.tab === 3) {
+    const bounds = polyBounds(GEOM.foot);
+    const cutMin = Math.floor((state.cutAxis === 'v' ? bounds.y0 : bounds.x0) * 2) / 2;
+    const cutMax = Math.ceil((state.cutAxis === 'v' ? bounds.y1 : bounds.x1) * 2) / 2;
     p.innerHTML = '<h3 class="text-sm font-bold text-white border-b border-slate-800 pb-2">Position de la coupe</h3>' +
       '<div class="flex gap-1.5"><button type="button" data-axis="v" class="btn flex-1 ' + (state.cutAxis === 'v' ? 'on' : '') + '">A-A (longitudinale)</button><button type="button" data-axis="u" class="btn flex-1 ' + (state.cutAxis === 'u' ? 'on' : '') + '">B-B (transversale)</button></div>' +
       '<div><div class="flex justify-between text-xs mb-1"><label for="sliderCut" class="text-slate-300 font-medium">Position ' + (state.cutAxis === 'v' ? 'V' : 'U') + '</label><span id="valCut" class="mono font-bold text-sky-400">' + f1(state.cutPos) + ' m</span></div>' +
-      '<input id="sliderCut" type="range" min="' + (state.cutAxis === 'v' ? 0.5 : -13) + '" max="' + (state.cutAxis === 'v' ? 31 : 34) + '" step="0.5" value="' + state.cutPos + '" class="w-full" /></div>' +
+      '<input id="sliderCut" type="range" min="' + cutMin + '" max="' + cutMax + '" step="0.5" value="' + state.cutPos + '" class="w-full" /></div>' +
       '<div class="text-xs space-y-1.5"><div class="font-semibold text-slate-200">Forces sismiques par niveau</div>' + sm.F.map(f => '<div class="flex justify-between p-2 rounded bg-slate-950/80 border border-slate-800"><span class="text-slate-400">Niveau +' + f2(f.z) + ' m</span><span class="mono text-rose-300">' + fi(f.F) + ' kN</span></div>').join('') + '</div>' +
       '<p class="text-[11px] text-slate-400">Statique équivalent simplifié : V = A·S·D·I / K × W, avec S = 1,20 (site provisoire) et I = 1,00. Répartition triangulaire sur la hauteur.</p>';
     p.querySelectorAll('[data-axis]').forEach(b => b.addEventListener('click', () => { state.cutAxis = b.dataset.axis; state.cutPos = state.cutAxis === 'v' ? 16.2 : 17.6; renderPanel(); draw2D(); }));
