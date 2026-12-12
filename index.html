@@ -564,7 +564,8 @@ function drawFallback3D() {
   const minX = Math.min(...corners.map(p => p[0])), maxX = Math.max(...corners.map(p => p[0]));
   const minY = Math.min(...corners.map(p => p[1])), maxY = Math.max(...corners.map(p => p[1]));
   const centerX = (minX + maxX) / 2, centerY = (minY + maxY) / 2;
-  const scale = Math.max(.5, Math.min((rect.width - 80) / (maxX - minX), (rect.height - 90) / (maxY - minY)) * v3.fallbackZoom);
+  const compact = rect.width < 560;
+  const scale = Math.max(.5, Math.min((rect.width - 80) / (maxX - minX), (rect.height - 90) / (maxY - minY)) * v3.fallbackZoom * (compact ? 1.12 : 1));
   const deform = v3.deform ? seismic().topMm / 1000 * v3.exag : 0;
   const project = (x, y, z) => {
     x += deform * Math.pow(Math.max(0, Math.min(1, y / LV.top)), 1.2);
@@ -585,8 +586,9 @@ function drawFallback3D() {
   };
   const drawLabel = (text, pos, color) => {
     const p = project(pos[0], pos[1], pos[2]);
-    ctx.font = '600 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(2,6,23,.78)';
-    const w = ctx.measureText(text).width + 12; ctx.fillRect(p[0] - w / 2, p[1] - 17, w, 22);
+    const fontSize = compact ? 8 : 11, boxHeight = compact ? 16 : 22;
+    ctx.font = '600 ' + fontSize + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(2,6,23,.82)';
+    const w = ctx.measureText(text).width + (compact ? 8 : 12); ctx.fillRect(p[0] - w / 2, p[1] - boxHeight + 2, w, boxHeight);
     ctx.fillStyle = color; ctx.fillText(text, p[0], p[1] - 2);
   };
   const foot = GEOM.foot;
@@ -661,12 +663,12 @@ function drawFallback3D() {
       OFFICE_FRAME.rows.forEach(row => row.slice(0, -1).forEach((p, i) => drawLine([p[0],level,p[1]],[row[i+1][0],level,row[i+1][1]],'#fbbf24',Math.max(2,scale*.09))));
       OFFICE_FRAME.lines.forEach(line => drawLine([line[0][0],level,line[0][1]],[line[1][0],level,line[1][1]],'#fbbf24',Math.max(2,scale*.09)));
     });
-    drawLabel('OSSATURE PROPOSÉE — À VALIDER', [-4, LV.top + 2.5, 20], '#fbbf24');
+    if (!compact) drawLabel('OSSATURE PROPOSÉE — À VALIDER', [-4, LV.top + 2.5, 20], '#fbbf24');
   }
   if (v3.layers.equip) GEOM.mach.forEach((m, i) => {
     const y = LV.rdc + .2;
     drawPolygon([[m[0],y,m[1]],[m[0]+m[2],y,m[1]],[m[0]+m[2],y,m[1]+m[3]],[m[0],y,m[1]+m[3]]], 'rgba(14,165,233,.55)', '#38bdf8', 1.4);
-    const center = [m[0]+m[2]/2,y,m[1]+m[3]/2]; drawLabel('Machine ' + (i + 1), center, '#bae6fd');
+    if (!compact) { const center = [m[0]+m[2]/2,y,m[1]+m[3]/2]; drawLabel('Machine ' + (i + 1), center, '#bae6fd'); }
   });
   if (v3.layers.interior) {
     const st = ARCH.stair, run = (st.length - st.landing) / 2, lane2 = st.v + st.width - st.lane;
@@ -694,7 +696,7 @@ function drawFallback3D() {
         [lane2 + .06, lane2 + st.lane - .06].forEach(z => drawLine([u2,y2,z],[u2,y2+.9,z],'#fde68a',1.2));
       }
     });
-    drawLabel('ESCALIER 2 VOLÉES + PALIER', [st.u + st.length / 2, LV.r1 + .5, st.v + st.width / 2], '#fde68a');
+    drawLabel(compact ? 'ESCALIER 2 VOLÉES' : 'ESCALIER 2 VOLÉES + PALIER', [st.u + st.length / 2, LV.r1 + .5, st.v + st.width / 2], '#fde68a');
   }
   if (v3.deform && state.load > 0) {
     const sm = seismic(), from = project(-14, LV.r1, 16), to = project(-10, LV.r1, 16);
@@ -702,10 +704,15 @@ function drawFallback3D() {
     ctx.beginPath(); ctx.moveTo(to[0], to[1]); ctx.lineTo(to[0]-8, to[1]-4); ctx.lineTo(to[0]-8, to[1]+4); ctx.closePath(); ctx.fillStyle = '#fb7185'; ctx.fill();
   }
   if (v3.layers.notes) {
-    drawLabel('MANUFACTURE', [16, LV.top + 3.5, 16], '#fcd34d');
-    drawLabel('ADMINISTRATION / SHOWROOM', [-8, LV.top + 1.5, 26], '#7dd3fc');
-    drawLabel('RDC +0,51 m', [20, LV.rdc + .4, 33], '#e2e8f0');
-    drawLabel('INTÉRIEUR NON DOCUMENTÉ', [12, LV.r2 + 1.2, 20], '#fda4af');
+    if (compact) {
+      drawLabel('ATELIER', [22, LV.top + 8, 12], '#fcd34d');
+      drawLabel('ADMIN / SHOWROOM', [-19, LV.top + 8, 30], '#7dd3fc');
+    } else {
+      drawLabel('MANUFACTURE', [16, LV.top + 3.5, 16], '#fcd34d');
+      drawLabel('ADMINISTRATION / SHOWROOM', [-8, LV.top + 1.5, 26], '#7dd3fc');
+      drawLabel('RDC +0,51 m', [20, LV.rdc + .4, 33], '#e2e8f0');
+      drawLabel('INTÉRIEUR NON DOCUMENTÉ', [12, LV.r2 + 1.2, 20], '#fda4af');
+    }
   }
 }
 
