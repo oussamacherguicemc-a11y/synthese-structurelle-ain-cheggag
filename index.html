@@ -144,7 +144,7 @@
       <span class="inline-flex shrink-0 items-center px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-amber-500 text-slate-950">NON BPE — PRÉLIMINAIRE</span>
       <span class="min-w-0 flex-1">Modèle schématique calé sur le plan A0 de l'architecte du 07/12/2026. Étude préliminaire : ne pas utiliser pour l'exécution avant levée des réserves (étude de sol, plans DWG, données machines, plan de structure).</span>
     </div>
-    <span class="mono text-[11px] text-amber-300/90">RPS 2000 (rév. 2011) • ZONE 3</span>
+    <span class="mono text-[11px] text-amber-300/90">Sismicité RPS • zone à confirmer</span>
   </div>
 
   <header class="bg-slate-900/95 border-b border-slate-800 py-3 gutter">
@@ -194,8 +194,8 @@
     <aside class="xl:col-span-4 min-w-0 flex flex-col gap-4">
       <div class="bg-slate-900 rounded-xl border border-slate-800 p-4 shadow-lg space-y-3.5">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2 gap-2">
-          <h3 class="text-sm font-bold text-white">Séisme (RPS 2000) — paramètres</h3>
-          <span class="mono text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 whitespace-nowrap">A = 0,14 g</span>
+          <h3 class="text-sm font-bold text-white">Séisme — illustration non réglementaire</h3>
+          <span class="mono text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 whitespace-nowrap">A provisoire</span>
         </div>
         <div>
           <div class="flex justify-between text-xs mb-1 gap-2"><label for="sliderLoad" class="text-slate-300 font-medium">Amplitude de la déformée</label><span id="valLoad" class="mono font-bold text-sky-400"></span></div>
@@ -211,8 +211,8 @@
           <input id="sliderD" type="range" min="1.5" max="3" step="0.1" value="2.5" class="w-full cursor-pointer" />
         </div>
         <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Déplacement en tête (+13,70 m)</div><div id="outTop" class="mono text-base font-bold text-sky-400 mt-0.5"></div><div id="outTopNote" class="mono text-[10px] text-slate-500"></div></div>
-          <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Effort tranchant sismique V</div><div id="outV" class="mono text-base font-bold text-amber-400 mt-0.5"></div><div id="outVNote" class="mono text-[10px] text-slate-500"></div></div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Déformation indic. au niveau toiture (+12,20 m)</div><div id="outTop" class="mono text-base font-bold text-sky-400 mt-0.5"></div><div id="outTopNote" class="mono text-[10px] text-slate-500"></div></div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Indice d’effort (hors vérification RPS)</div><div id="outV" class="mono text-base font-bold text-amber-400 mt-0.5"></div><div id="outVNote" class="mono text-[10px] text-slate-500"></div></div>
         </div>
       </div>
       <div id="rightPanel" class="bg-slate-900 rounded-xl border border-slate-800 p-4 shadow-lg space-y-3 min-w-0"></div>
@@ -220,7 +220,7 @@
 
     <section class="xl:col-span-12 rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3 text-[11px] leading-relaxed text-slate-400">
       <strong class="text-slate-200">Hypothèses et limites.</strong>
-      Géométrie relevée à ±0,3 m sur le plan A0 (contour, machines 1 à 4, local MC, zone bureaux). Trame des poteaux (≈ 8 m) déduite du plan. Sections de poteaux, planchers, fondations, voiles et escalier : valeurs du dossier d'études, schématiques, à caler sur le plan de structure. La déformée est illustrative : elle représente un pourcentage de la limite de déplacement indicative, sans calcul aux éléments finis. L'effort tranchant est un calcul statique équivalent simplifié (poids ≈ 8 kN/m² par plancher, 7 kN/m² en toiture). Le dimensionnement fait foi dans la note de calcul.
+      Géométrie et distribution architecturale relevées sur le plan A0 fourni; les sections structurelles et les fondations ne sont pas définies par ce plan. Les poteaux bleus correspondent à une trame géométrique interprétée; l’ossature orange de l’aile administration/showroom est une proposition de coordination, non vérifiée et exclue du calcul. Les résultats sismiques affichés sont des indicateurs illustratifs non réglementaires; ils ne constituent ni une analyse globale ni une vérification de sécurité. Exiger les plans de coffrage/ferraillage, l’étude géotechnique et les charges réelles avant toute décision d’exécution.
     </section>
   </main>
 
@@ -240,6 +240,12 @@ const GEOM = {"foot": [[0.0, 0.0], [34.5, 0.0], [34.46, 30.84], [-8.0, 32.58], [
 const LV = { rdc: 0.51, r1: 6.10, r2: 9.40, roof: 12.20, top: 13.70 };
 const COL = 0.35;   // section poteau du dossier (35×35)
 const SEM = 1.90;   // semelle S2 du dossier (schématique)
+// Trame d'étude proposée pour combler les zones sans ossature documentée; ce n'est pas un plan structure.
+const OFFICE_FRAME = {
+  columns: [[-5,12],[-1,12],[-8,16],[-3,16],[2,16],[-10,20],[-5,20],[0,20],[3,20],[-11,24],[-6,24],[-1,24],[-10,28],[-7,28]],
+  rows: [[[-5,12],[-1,12]],[[-8,16],[-3,16],[2,16]],[[-10,20],[-5,20],[0,20],[3,20]],[[-11,24],[-6,24],[-1,24]],[[-10,28],[-7,28]]],
+  lines: [[[-5,12],[-8,16]], [[-1,12],[-3,16]], [[-3,16],[-5,20]], [[2,16],[3,20]], [[-10,20],[-11,24]], [[-5,20],[-6,24]], [[0,20],[-1,24]], [[-11,24],[-10,28]], [[-6,24],[-7,28]]]
+};
 
 const f1 = (n) => n.toFixed(1).replace('.', ',');
 const f2 = (n) => n.toFixed(2).replace('.', ',');
@@ -287,7 +293,7 @@ function seismic() {
   const V = coef * Wt;
   const sum = W.reduce((s, w) => s + w[0] * w[1], 0);
   const F = W.map(w => ({ z: w[0], F: V * (w[0] * w[1]) / sum }));
-  const topMm = (state.load / 100) * (0.010 * LV.top / state.K) * 1000;
+  const topMm = (state.load / 100) * (0.010 * LV.roof / state.K) * 1000;
   return { coef, Wt, V, F, topMm };
 }
 function updateReadouts() {
@@ -296,9 +302,9 @@ function updateReadouts() {
   document.getElementById('valK').textContent = 'K = ' + state.K.toFixed(1);
   document.getElementById('valD').textContent = 'D = ' + state.D.toFixed(2).replace('.', ',');
   document.getElementById('outTop').textContent = f1(s.topMm) + ' mm';
-  document.getElementById('outTopNote').textContent = 'limite indic. ' + f1(0.010 * LV.top / state.K * 1000) + ' mm';
+  document.getElementById('outTopNote').textContent = 'indice non réglementaire; h = ' + f2(LV.roof) + ' m';
   document.getElementById('outV').textContent = fi(s.V) + ' kN';
-  document.getElementById('outVNote').textContent = 'V/W = ' + f2(s.coef) + ' • W ≈ ' + fi(s.Wt) + ' kN';
+  document.getElementById('outVNote').textContent = 'indice simplifié non RPS • W* ≈ ' + fi(s.Wt) + ' kN';
 }
 
 // =====================================================================
@@ -388,6 +394,17 @@ function drawPlan(W, H) {
   polyPath(GEOM.foot.map(p => P(p[0], p[1]))); ctx.strokeStyle = '#d6c79a'; ctx.lineWidth = Math.max(2, 0.3 * s); ctx.lineJoin = 'round'; ctx.stroke();
   // poteaux
   COLS.forEach(c => { const a = P(c[0], c[1]), w = Math.max(5, COL * s); ctx.fillStyle = '#5db7e8'; ctx.fillRect(a[0] - w / 2, a[1] - w / 2, w, w); });
+  // Trame candidate uniquement: aucune section ni position n'est validée par l'A0.
+  ctx.save(); ctx.strokeStyle = '#f59e0b'; ctx.fillStyle = '#fbbf24'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+  OFFICE_FRAME.rows.forEach(row => row.slice(0, -1).forEach((p, i) => {
+    const a = P(p[0], p[1]), b = P(row[i + 1][0], row[i + 1][1]);
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  }));
+  OFFICE_FRAME.lines.forEach(line => { const a = P(line[0][0], line[0][1]), b = P(line[1][0], line[1][1]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
+  ctx.setLineDash([]);
+  OFFICE_FRAME.columns.forEach(c => { const a = P(c[0], c[1]), w = Math.max(7, .32 * s); ctx.fillRect(a[0] - w / 2, a[1] - w / 2, w, w); ctx.strokeStyle = '#7c2d12'; ctx.strokeRect(a[0] - w / 2, a[1] - w / 2, w, w); ctx.strokeStyle = '#f59e0b'; });
+  ctx.restore();
+  txt('TRAME PROPOSÉE — À VALIDER', P(-4, 30.5)[0], P(-4, 30.5)[1], { bold: true, color: '#fbbf24', size: 10 });
   // cotes périmètre
   const edges = [[0, 1, 'N'], [1, 2, 'E'], [2, 3, 'S']];
   edges.forEach(e => {
@@ -478,7 +495,7 @@ function resetView() { state.zoom = 1; state.panX = 0; state.panY = 0; draw2D();
 // =====================================================================
 // VUE 3D (Three.js)
 // =====================================================================
-const v3 = { ready: false, active: false, fallback: false, fallbackCanvas: null, fallbackView: 'iso', fallbackYaw: -.65, fallbackPitch: .72, fallbackZoom: 1, uAmp: { value: 0 }, uH: { value: LV.top }, mats: [], pick: [], groups: {}, layers: { frame: true, slabs: true, env: true, found: true, equip: true, interior: true, notes: true }, deform: true, exag: 20, wire: false, sel: null };
+const v3 = { ready: false, active: false, fallback: false, fallbackCanvas: null, fallbackView: 'iso', fallbackYaw: -.65, fallbackPitch: .72, fallbackZoom: 1, uAmp: { value: 0 }, uH: { value: LV.top }, mats: [], pick: [], groups: {}, layers: { frame: true, slabs: true, env: true, found: true, equip: true, interior: true, candidate: true, notes: true }, deform: true, exag: 20, wire: false, sel: null };
 
 function drawFallback3D() {
   const canvas = v3.fallbackCanvas;
@@ -555,6 +572,14 @@ function drawFallback3D() {
     [GEOM.off2, LV.r2, 'rgba(56,189,248,.22)'],
     [foot, LV.roof, 'rgba(139,151,171,.32)']
   ].forEach(([poly, y, fill]) => drawPolygon(poly.map(p => [p[0], y, p[1]]), fill, 'rgba(203,213,225,.65)', 1.2));
+  if (v3.layers.candidate) {
+    OFFICE_FRAME.columns.forEach(c => drawLine([c[0], LV.rdc, c[1]], [c[0], LV.roof, c[1]], '#f59e0b', Math.max(2.5, scale * .11)));
+    [LV.r1, LV.r2, LV.roof].forEach(level => {
+      OFFICE_FRAME.rows.forEach(row => row.slice(0, -1).forEach((p, i) => drawLine([p[0],level,p[1]],[row[i+1][0],level,row[i+1][1]],'#fbbf24',Math.max(2,scale*.09))));
+      OFFICE_FRAME.lines.forEach(line => drawLine([line[0][0],level,line[0][1]],[line[1][0],level,line[1][1]],'#fbbf24',Math.max(2,scale*.09)));
+    });
+    drawLabel('OSSATURE PROPOSÉE — À VALIDER', [-4, LV.top + 2.5, 20], '#fbbf24');
+  }
   if (v3.layers.equip) GEOM.mach.forEach((m, i) => {
     const y = LV.rdc + .2;
     drawPolygon([[m[0],y,m[1]],[m[0]+m[2],y,m[1]],[m[0]+m[2],y,m[1]+m[3]],[m[0],y,m[1]+m[3]]], 'rgba(14,165,233,.55)', '#38bdf8', 1.4);
@@ -644,7 +669,7 @@ function build3D() {
   if (v3.root) { v3.scene.remove(v3.root); v3.root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
   v3.mats.length = 0; v3.pick.length = 0; v3.sel = null;
   const root = new THREE.Group(); v3.root = root; v3.scene.add(root);
-  const g = {}; ['frame', 'slabs', 'env', 'found', 'equip', 'interior', 'notes', 'force'].forEach(k => { g[k] = new THREE.Group(); root.add(g[k]); g[k].visible = k === 'force' ? false : v3.layers[k]; }); v3.groups = g;
+  const g = {}; ['frame', 'slabs', 'env', 'found', 'equip', 'interior', 'candidate', 'notes', 'force'].forEach(k => { g[k] = new THREE.Group(); root.add(g[k]); g[k].visible = k === 'force' ? false : v3.layers[k]; }); v3.groups = g;
   const F = GEOM.foot;
 
   // poteaux
@@ -679,6 +704,18 @@ function build3D() {
     box(g.interior, st[0] + st[2] / 2, y, z, st[2], .12, st[3] / 7, 0xfbbf24,
       { title: 'Escalier principal', rows: [['Position', 'Zone sud-ouest / RDC du plan'], ['Liaisons', 'RDC → R+1 → R+2 visibles sur le plan'], ['Statut', 'Emprise indicative']], note: 'Nombre de marches, sens, volées, recoupement, semelles et garde-corps : à reprendre sur le plan d’exécution.' }, { opacity: .72 });
   }
+
+  // Ossature d'étude distincte de l'ossature documentée; ne pas utiliser au calcul.
+  const candidateMeta = { title: 'Élément structurel proposé — non validé', rows: [['Zone', 'Administration / showroom'], ['Source', 'Trame de coordination proposée à partir des plans architecturaux'], ['Dimensionnement', 'Non réalisé; aucun élément inclus dans le calcul sismique']], note: 'Position, matériau, section et rôle porteur à confirmer par les plans structure, la note de calcul et le bureau de contrôle.' };
+  OFFICE_FRAME.columns.forEach(c => box(g.candidate, c[0], LV.roof / 2, c[1], .32, LV.roof, .32, 0xf59e0b, candidateMeta, { segY: 8 }));
+  const candidateBeam = (line, level) => {
+    const m = wall(g.candidate, line[0], line[1], .28, .28, 0xfbbf24, candidateMeta);
+    m.position.y += level - .14;
+  };
+  [LV.r1, LV.r2, LV.roof].forEach(level => {
+    OFFICE_FRAME.rows.forEach(row => row.slice(0, -1).forEach((p, i) => candidateBeam([p, row[i + 1]], level)));
+    OFFICE_FRAME.lines.forEach(line => candidateBeam(line, level));
+  });
 
   // machines et MC
   GEOM.mach.forEach((m, i) => box(g.equip, m[0] + m[2] / 2, LV.rdc + 0.05, m[1] + m[3] / 2, m[2], 0.1, m[3], 0x0ea5e9, { title: 'Machine ' + (i + 1), rows: [['Emprise', f1(m[2]) + ' × ' + f1(m[3]) + ' m'], ['Surface', f1(m[2] * m[3]) + ' m²']], note: 'Hauteur et charges inconnues : données machines en attente.' }, { opacity: .8 }));
@@ -823,23 +860,24 @@ function renderBetInspection() {
 function renderCalcNote() {
   const s = seismic();
   const rows = [
-    ['1. Objet', 'Pré-dimensionnement d’une ossature industrielle à Aïn Cheggag à partir du plan architectural A0 du 07/12/2026.', 'Document de synthèse — ne vaut pas note de calcul réglementaire BPE.'],
-    ['2. Références', 'RPS 2000 révisé 2011 — Zone 3; BAEL 91 modifié 99 — Béton armé; Règles CM66 pour les aciers; RNV / charges climatiques applicables au Maroc.', 'Les versions officielles et les compléments réglementaires du bureau de contrôle prévalent.'],
-    ['3. Géométrie', 'Emprise relevée ' + f1(AREA.rdc) + ' m²; hauteur au sommet ' + f2(LV.top) + ' m; niveaux +0,51 / +6,10 / +9,40 / +12,20 / +13,70 m.', 'Dimensions relevées sur l’A0 avec tolérance indicative de ±0,30 m.'],
-    ['4. Matériaux provisoires', 'Béton B25 (25 MPa), acier FeE400, poteaux 35×35 cm, semelles S2 1,90×1,90 m.', 'Sections fermement à confirmer par le bureau d’études et les plans de ferraillage.'],
-    ['5. Charges gravitaires', 'Planchers : 8 kN/m²; toiture : 7 kN/m²; charges d’exploitation, cloisons, machines et vent à intégrer selon l’usage.', 'Calcul simplifié; charges machines, charges ponctuelles, charges dynamiques et charges d’exploitation réelles absentes.'],
-    ['6. Séisme RPS 2000', 'A = 0,14 g; S = 1,20 provisoire; D = ' + state.D.toFixed(1).replace('.', ',') + '; I = 1,00; K = ' + state.K.toFixed(1).replace('.', ',') + '.', 'Coefficient simplifié V/W = ' + f2(s.coef) + '.'],
-    ['7. Effort tranchant', 'V = (' + f2(s.coef) + ') × W = ' + fi(s.V) + ' kN.', 'Répartition verticale simplifiée aux niveaux : R+1, R+2 et toiture.'],
-    ['8. Poids sismique', 'W = ' + fi(s.Wt) + ' kN réparti sur les surfaces et les niveaux modélisés.', 'Poteaux, voiles, machines, escaliers, planchers techniques et surcharges réelles non inclus à ce stade.'],
-    ['9. Déplacement indicatif', 'Limite 0,010 × h / K = ' + f1(0.010 * LV.top / state.K * 1000) + ' mm; déformée affichée = ' + f1(s.topMm) + ' mm.', 'Critère documentaire indicatif; pas un déplacement modal, ni une vérification de confort ou de non-dommage.'],
-    ['10. Fondations', 'Semelles envisagées 1,90×1,90 m sous poteaux; contrainte sol provisoire 0,20 MPa dans le dossier.', 'Étude géotechnique G2 obligatoire; vérifier portance, tassement, reprise en sous-sol et ancrage au sol.'],
-    ['11. Contreventement', 'Le plan A0 ne fournit pas les voiles, noyaux, diagonales ou rigidité parasismique des escaliers.', 'Le contreventement réel doit être ajouté au modèle numérique avant la répartition sismique.'],
-    ['12. Vérifications à réaliser', 'Combinaisons ELU/ELS, instabilités locales, poutres, poteaux, planchers, voiles, escaliers, fondations, vent, fatigue machine et interactions sol-structure.', 'Calcul aux éléments finis ou logiciel de structure approuvé, sous responsabilité d’un ingénieur BET.']
+    ['1. Objet', 'Illustrer la géométrie et les réserves structurelles de l’usine d’Aïn Cheggag à partir du plan architectural A0 du 07/12/2026.', 'Le plan A0 ne permet pas de réaliser un pré-dimensionnement structurel fiable.'],
+    ['2. Références à vérifier', 'RPS 2000 révisé 2011, règlement béton/acier et règles climatiques marocaines applicables au projet.', 'La zone sismique et les versions réglementaires applicables ne sont pas vérifiées dans cette maquette.'],
+    ['3. Géométrie', 'Emprise relevée ' + f1(AREA.rdc) + ' m²; niveau toiture +12,20 m; acrotère +13,70 m; niveaux intermédiaires +0,51 / +6,10 / +9,40 m.', 'Les surfaces et la continuité du plancher +6,10 restent à confirmer par plans de coffrage.'],
+    ['4. Valeurs héritées non vérifiées', 'B25, FeE400, poteaux 35×35 cm, semelles S2 1,90×1,90 m et σsol 0,20 MPa proviennent de l’ancienne maquette.', 'Ce ne sont pas des données du plan A0; aucune note, aucun plan de ferraillage et aucune étude G2 ne les justifient.'],
+    ['5. Charges héritées non vérifiées', 'Les valeurs 8 kN/m² (planchers) et 7 kN/m² (toiture) sont des hypothèses de l’ancienne maquette.', 'Charges permanentes, exploitation, vent et actions des équipements à établir depuis les documents du projet; rien ici n’est validé.'],
+    ['6. Hypothèses sismiques illustratives', 'A = 0,14 g, S = 1,20, D = ' + state.D.toFixed(1).replace('.', ',') + ', I = 1,00 et K = ' + state.K.toFixed(1).replace('.', ',') + ' sont conservés uniquement pour démontrer les commandes.', 'Zone, classe de sol, catégorie, système résistant et coefficients non confirmés : ces paramètres ne sont pas utilisables pour dimensionner.'],
+    ['7. Indice d’effort', 'Indice V* = ' + f2(s.coef) + ' × W* = ' + fi(s.V) + ' kN selon le modèle pédagogique existant.', 'Ce résultat n’est pas l’effort tranchant réglementaire RPS et n’est pas une preuve de conformité.'],
+    ['8. Masse estimative W*', 'W* = ' + fi(s.Wt) + ' kN sous hypothèses de charges surfaciques uniformes.', 'Trame orange administration/showroom non incluse; voiles, charges réelles, machines et escalier non modélisés.'],
+    ['9. Déformation graphique', 'Indicateur proportionnel à h = ' + f2(LV.roof) + ' m, soit ' + f1(s.topMm) + ' mm à la valeur de curseur actuelle.', 'Déformée illustrée, sans analyse modale, spectre, dérive d’étage ni vérification RPS.'],
+    ['10. Fondations', 'Semelles S2 1,90×1,90 m et σsol 0,20 MPa sont reprises de l’ancienne maquette uniquement.', 'À ne pas utiliser avant obtention de la G2, du plan de fondations et des vérifications de tassement/portance.'],
+    ['11. Ossature administration/showroom', OFFICE_FRAME.columns.length + ' poteaux et leurs liaisons en orange représentent une trame de coordination proposée.', 'Emplacements et continuité à confirmer; aucune section choisie, aucun voile inventé, aucune participation au calcul.'],
+    ['12. Contreventement', 'Les plans A0 fournis ne permettent pas d’identifier la structure porteuse réelle de l’aile ni les voiles/noyaux.', 'Obtenir plans structurels et définir le système dans les deux sens avant analyse globale.'],
+    ['13. Vérifications à réaliser', 'Combinaisons ELU/ELS, stabilité globale, dérives, éléments BA, fondations, vent, équipements et interaction sol-structure.', 'À traiter par un ingénieur structure habilité sur plans et données validés, avec revue/visa de contrôle.']
   ];
   document.getElementById('concord').innerHTML =
     '<div class="concord-table-wrap p-3 sm:p-4">' +
-    '<div class="bet-card mb-3"><h4>NOTE DE CALCUL — PRÉ-DIMENSIONNEMENT NON EXÉCUTOIRE</h4><p>Cette synthèse traduit le plan A0 en données chiffrées provisoires. Elle ne remplace pas la note de calcul signée, les plans béton armé, l’étude géotechnique, le plan des machines ni le contrôle du bureau de contrôle.</p></div>' +
-    '<div class="reserve-grid"><div class="reserve-row text-slate-400 font-semibold"><span>Rubrique</span><span>Calcul / donnée</span><span>Réserve</span></div>' +
+    '<div class="bet-card mb-3"><h4>INDICATEURS PÉDAGOGIQUES — NON RÉGLEMENTAIRES</h4><p>Le plan A0 fourni est architectural et ne définit pas la structure. Les chiffres ci-dessous reprennent des hypothèses non vérifiées de l’ancienne maquette; ils ne constituent ni un pré-dimensionnement validé ni une note de calcul. Une étude exploitable exige les plans structurels, les charges du projet, la G2 et les vérifications d’un ingénieur.</p></div>' +
+    '<div class="reserve-grid"><div class="reserve-row text-slate-400 font-semibold"><span>Rubrique</span><span>Indicateur / hypothèse</span><span>Réserve</span></div>' +
     rows.map(r => '<div class="reserve-row"><span class="text-sky-300 font-semibold">' + r[0] + '</span><span class="text-slate-200">' + r[1] + '</span><span class="text-slate-300">' + r[2] + '</span></div>').join('') +
     '</div></div>';
 }
@@ -847,11 +885,11 @@ function renderCalcNote() {
 // =====================================================================
 // ONGLETS, PANNEAUX, ÉVÉNEMENTS
 // =====================================================================
-const TITLES = { 1: 'Modèle 3D — usine calée sur le plan A0', 2: 'Plans par niveau — repère local U / V', 3: 'Coupes — niveaux et déformée illustrative', 4: 'Concordance avec le plan A0', 5: 'Inspection B.E.T. — réserves techniques', 6: 'Note de calcul préliminaire — normes marocaines' };
+const TITLES = { 1: 'Modèle 3D — usine calée sur le plan A0', 2: 'Plans par niveau — repère local U / V', 3: 'Coupes — niveaux et déformée illustrative', 4: 'Concordance avec le plan A0', 5: 'Inspection B.E.T. — réserves techniques', 6: 'Indicateurs de calcul — non réglementaires' };
 const TAB_NAMES = { 1: '1. Modèle 3D', 2: '2. Plans par niveau', 3: '3. Coupes et séisme', 4: '4. Concordance avec le plan A0', 5: '5. Inspection B.E.T.', 6: '6. Note de calcul' };
 const LEGENDS = {
-  1: [['#5db7e8', 'Poteaux et poutres BA'], ['#7c8aa0', 'Planchers'], ['#d6c79a', 'Façades et acrotère'], ['#0ea5e9', 'Machines'], ['#2dd4bf', 'Local MC'], ['#fb7185', 'Forces sismiques']],
-  2: [['#5db7e8', 'Poteaux'], ['#d6c79a', 'Façades'], ['#0ea5e9', 'Machines'], ['#2dd4bf', 'Local MC'], ['#38bdf8', 'Zone bureaux']],
+  1: [['#5db7e8', 'Ossature principale (trame relevée)'], ['#f59e0b', 'Ossature aile (proposition non validée)'], ['#7c8aa0', 'Planchers'], ['#d6c79a', 'Façades'], ['#0ea5e9', 'Machines'], ['#fb7185', 'Forces sismiques']],
+  2: [['#5db7e8', 'Poteaux (trame relevée)'], ['#f59e0b', 'Poteaux proposés — à valider'], ['#d6c79a', 'Façades'], ['#0ea5e9', 'Machines'], ['#38bdf8', 'Zone bureaux']],
   3: [['#5db7e8', 'Poteaux'], ['#7c8aa0', 'Planchers'], ['#d6c79a', 'Façades'], ['#fb7185', 'Forces sismiques']],
   4: [['#6ee7b7', 'Conforme'], ['#fcd34d', 'À confirmer'], ['#fda4af', 'Écart']],
   5: [['#fb7185', 'Réserve critique'], ['#fcd34d', 'Pièce manquante'], ['#38bdf8', 'Information à fournir']],
@@ -874,7 +912,7 @@ function setTools() {
 function renderPanel() {
   const p = document.getElementById('rightPanel'), sm = seismic();
   if (state.tab === 1) {
-    const L = v3.layers, layers = [['frame', 'Ossature BA'], ['slabs', 'Planchers'], ['env', 'Façades'], ['found', 'Fondations'], ['equip', 'Machines et MC'], ['interior', 'Escaliers et intérieur'], ['notes', 'Cotes et étiquettes']];
+    const L = v3.layers, layers = [['frame', 'Ossature principale'], ['candidate', 'Ossature aile (proposition)'], ['slabs', 'Planchers'], ['env', 'Façades'], ['found', 'Fondations'], ['equip', 'Machines et MC'], ['interior', 'Escaliers et intérieur'], ['notes', 'Cotes et étiquettes']];
     p.innerHTML = '<h3 class="text-sm font-bold text-white border-b border-slate-800 pb-2">Modèle 3D</h3>' +
       '<div class="grid grid-cols-4 gap-1.5">' + [['iso', 'Isométrique'], ['face', 'Sud'], ['side', 'Ouest'], ['plan', 'Plan']].map(v => '<button type="button" data-view="' + v[0] + '" class="btn">' + v[1] + '</button>').join('') + '</div>' +
       '<div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-slate-300">' + layers.map(l => '<label class="flex items-center gap-2"><input type="checkbox" data-layer="' + l[0] + '"' + (L[l[0]] ? ' checked' : '') + ' class="accent-sky-400"> ' + l[1] + '</label>').join('') + '</div>' +
@@ -883,6 +921,7 @@ function renderPanel() {
       '<div class="flex items-center gap-2"><span class="text-slate-400 whitespace-nowrap">Amplification</span><input id="v3Exag" type="range" min="5" max="60" step="5" value="' + v3.exag + '" class="w-full"><span id="v3ExagVal" class="mono text-sky-300 w-10 text-right">×' + v3.exag + '</span></div>' +
       '<label class="flex items-center gap-2 text-slate-200"><input id="v3Wire" type="checkbox"' + (v3.wire ? ' checked' : '') + ' class="accent-sky-400"> Maillage filaire</label></div>' +
       '<div id="v3Info" class="p-2.5 rounded bg-slate-950 border border-slate-800 text-[11px] min-h-[96px]"></div>' +
+      '<div class="bet-card"><h4>Administration / showroom</h4><p>Le plan A0 montre les locaux, mais ne donne pas leur ossature porteuse. En orange : une trame de coordination proposée, non dimensionnée et exclue du calcul sismique.</p></div>' +
       '<div class="text-[11px] text-slate-400 grid grid-cols-3 gap-2">' +
       [['Poteaux', COLS.length], ['Emprise', fi(AREA.rdc) + ' m²'], ['Surf. planchers', fi(AREA.total - AREA.roof) + ' m²']].map(c => '<div class="rounded bg-slate-950/80 border border-slate-800 p-2"><div class="text-slate-500">' + c[0] + '</div><div class="mono text-slate-100">' + c[1] + '</div></div>').join('') + '</div>';
     p.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
@@ -906,8 +945,8 @@ function renderPanel() {
       '<div class="flex gap-1.5"><button type="button" data-axis="v" class="btn flex-1 ' + (state.cutAxis === 'v' ? 'on' : '') + '">A-A (longitudinale)</button><button type="button" data-axis="u" class="btn flex-1 ' + (state.cutAxis === 'u' ? 'on' : '') + '">B-B (transversale)</button></div>' +
       '<div><div class="flex justify-between text-xs mb-1"><label for="sliderCut" class="text-slate-300 font-medium">Position ' + (state.cutAxis === 'v' ? 'V' : 'U') + '</label><span id="valCut" class="mono font-bold text-sky-400">' + f1(state.cutPos) + ' m</span></div>' +
       '<input id="sliderCut" type="range" min="' + cutMin + '" max="' + cutMax + '" step="0.5" value="' + state.cutPos + '" class="w-full" /></div>' +
-      '<div class="text-xs space-y-1.5"><div class="font-semibold text-slate-200">Forces sismiques par niveau</div>' + sm.F.map(f => '<div class="flex justify-between p-2 rounded bg-slate-950/80 border border-slate-800"><span class="text-slate-400">Niveau +' + f2(f.z) + ' m</span><span class="mono text-rose-300">' + fi(f.F) + ' kN</span></div>').join('') + '</div>' +
-      '<p class="text-[11px] text-slate-400">Statique équivalent simplifié : V = A·S·D·I / K × W, avec S = 1,20 (site provisoire) et I = 1,00. Répartition triangulaire sur la hauteur.</p>';
+      '<div class="text-xs space-y-1.5"><div class="font-semibold text-slate-200">Répartition d’effort illustrative (non réglementaire)</div>' + sm.F.map(f => '<div class="flex justify-between p-2 rounded bg-slate-950/80 border border-slate-800"><span class="text-slate-400">Niveau +' + f2(f.z) + ' m</span><span class="mono text-rose-300">' + fi(f.F) + ' kN*</span></div>').join('') + '</div>' +
+      '<p class="text-[11px] text-slate-400">* Indice pédagogique basé sur des hypothèses non confirmées. La zone sismique, le sol, le système résistant et les coefficients réglementaires doivent être établis avant toute vérification RPS.</p>';
     p.querySelectorAll('[data-axis]').forEach(b => b.addEventListener('click', () => { state.cutAxis = b.dataset.axis; state.cutPos = state.cutAxis === 'v' ? 16.2 : 17.6; renderPanel(); draw2D(); }));
     p.querySelector('#sliderCut').addEventListener('input', e => { state.cutPos = Number(e.target.value); p.querySelector('#valCut').textContent = f1(state.cutPos) + ' m'; draw2D(); });
   } else if (state.tab === 4) {
@@ -923,10 +962,10 @@ function renderPanel() {
   } else {
     const s = seismic();
     p.innerHTML = '<h3 class="text-sm font-bold text-white border-b border-slate-800 pb-2">Résumé du calcul provisoire</h3>' +
-      '<div class="bet-card"><h4>Référentiel marocain</h4><p>RPS 2000 révisé 2011 • BAEL 91 modifié 99 • CM66 • RNV applicable</p></div>' +
+      '<div class="bet-card"><h4>Références à valider par le BET</h4><p>Règlements marocains applicables au projet : versions, zonage, sol et domaine d’application non vérifiés ici.</p></div>' +
       '<div class="grid grid-cols-2 gap-2 text-xs">' +
-      [['Poids W', fi(s.Wt) + ' kN'], ['Effort V', fi(s.V) + ' kN'], ['Coefficient V/W', f2(s.coef)], ['Déplacement indicatif', f1(s.topMm) + ' mm']].map(r => '<div class="bet-card"><h4>' + r[0] + '</h4><p class="mono text-slate-100 text-sm">' + r[1] + '</p></div>').join('') +
-      '</div><div class="bet-card"><h4>Statut</h4><p class="text-amber-300">Pré-dimensionnement uniquement. Aucun plan de ferraillage, voiles, étude G2 ou charges machines ne permet une validation exécutable.</p></div>';
+      [['Poids estimé W*', fi(s.Wt) + ' kN'], ['Indice V*', fi(s.V) + ' kN'], ['Rapport V*/W*', f2(s.coef)], ['Déformée illustrée', f1(s.topMm) + ' mm']].map(r => '<div class="bet-card"><h4>' + r[0] + '</h4><p class="mono text-slate-100 text-sm">' + r[1] + '</p></div>').join('') +
+      '</div><div class="bet-card"><h4>Statut</h4><p class="text-amber-300">Démonstration visuelle sans valeur de dimensionnement. Plans structurels, étude G2 et charges réelles manquants.</p></div>';
   }
 }
 
